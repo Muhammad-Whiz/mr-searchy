@@ -210,4 +210,157 @@ BlackboxDestinationRecord BlackboxNetAccelerator::RecordVisit(
   return out;
 }
 
+
+// ------------------------------------------------- quality profile
+
+BlackboxNetQuality BlackboxClassifyNetQuality(int64_t rtt_ms, int downlink_kbps) {
+  if (rtt_ms <= 0 || downlink_kbps <= 0) {
+    return BlackboxNetQuality::kUnknown;
+  }
+  // Thresholds anchored on the Network Quality Estimator's coarse buckets:
+  //   fast        = sub-250 ms RTT AND >= 2 Mbps
+  //   constrained = sub-800 ms RTT AND >= 150 kbps
+  //   slow        = anything worse on either axis
+  // Either axis failing is enough: a 10 Mbps link with 1.5 s RTT is still a
+  // slow *browsing* experience (navigation latency is RTT-dominated).
+  if (rtt_ms <= 250 && downlink_kbps >= 2000) {
+    return BlackboxNetQuality::kFast;
+  }
+  if (rtt_ms <= 800 && downlink_kbps >= 150) {
+    return BlackboxNetQuality::kConstrained;
+  }
+  return BlackboxNetQuality::kSlow;
+}
+
+BlackboxNetBudget BlackboxNetBudgetForQuality(BlackboxNetQuality quality) {
+  switch (quality) {
+    case BlackboxNetQuality::kFast:
+    case BlackboxNetQuality::kUnknown:
+      // Defaults: polite but roomy. Unknown behaves as fast — under-warming
+      // on fast links costs the user latency; over-warming on fast links
+      // costs little.
+      return BlackboxNetBudget{3, 8};
+    case BlackboxNetQuality::kConstrained:
+      // Handshakes cost more here; the best destination still warms.
+      return BlackboxNetBudget{2, 6};
+    case BlackboxNetQuality::kSlow:
+      // One preconnect, kept for the near-certain target (engine origin).
+      // DNS prefetch shrinks less than preconnects: a DNS lookup is a
+      // single small packet, preconnect is several round trips.
+      return BlackboxNetBudget{1, 4};
+  }
+  return BlackboxNetBudget{3, 8};
+}
+
+BlackboxDeferAdvice BlackboxDeferAdviceForQuality(BlackboxNetQuality quality) {
+  switch (quality) {
+    case BlackboxNetQuality::kFast:
+    case BlackboxNetQuality::kUnknown:
+      return BlackboxDeferAdvice::kNone;
+    case BlackboxNetQuality::kConstrained:
+      // First paint beats images: images wait behind text/CSS/HTML.
+      return BlackboxDeferAdvice::kDeferImages;
+    case BlackboxNetQuality::kSlow:
+      // Images AND heavy media wait; the user is here for the text.
+      return BlackboxDeferAdvice::kDeferHeavyMedia;
+  }
+  return BlackboxDeferAdvice::kNone;
+}
+
+// ------------------------------------------------- search-intent plan
+
+namespace {
+
+// Best known destination by frequency x recency (no prefix term — the
+// intent plan has no keystrokes yet). Same merge/normalize as BuildPlan.
+std::string TopKnownOrigin(const std::vector<BlackboxDestinationRecord>& records,
+                           int64_t now_ms) {
+  std::string best_origin;
+  double best_score = 0.0;
+  for (const BlackboxDestinationRecord& r : records) {
+    GURL origin(r.origin);
+    if (!BlackboxNetOriginIsSpeculationSafe(origin)) {
+      continue;
+    }
+    const int64_t age_ms = now_ms > r.last_visit_ms ? now_ms - r.last_visit_ms : 0;
+    const double age_days = static_cast<double>(age_ms) / (24.0 * 60 * 60 * 1000);
+    const double recency = std::pow(0.5, age_days / kRecencyHalfLifeDays);
+    const double score = kWFrequency * std::min(1.0, static_cast<double>(r.visits) / 10.0) +
+                         kWRecency * recency;
+    if (score > best_score) {
+      best_score = score;
+      best_origin = origin.GetOrigin().spec();
+    }
+  }
+  return best_origin;
+}
+
+}  // namespace
+
+BlackboxSearchIntentPlan BlackboxNetAccelerator::BuildSearchIntentPlan(
+    const GURL& engine_origin,
+    const GURL& highlighted_origin,
+    const std::vector<BlackboxDestinationRecord>& records,
+    BlackboxNetQuality quality,
+    int64_t now_ms) const {
+  const BlackboxNetBudget budget = BlackboxNetBudgetForQuality(quality);
+  BlackboxSearchIntentPlan plan;
+
+  auto push_preconnect = [&](const GURL& origin) {
+    const GURL normalized = origin.GetOrigin();
+    if (!BlackboxNetOriginIsSpeculationSafe(normalized)) {
+      return false;
+    }
+    for (const BlackboxNetPlanItem& item : plan.items) {
+      if (item.origin == normalized) {
+        return false;  // dedupe: already in the plan
+      }
+    }
+    if (plan.items.size() >= budget.max_preconnects) {
+      return false;
+    }
+    plan.items.push_back({normalized, BlackboxNetAction::kPreconnect,
+                          1.0 - static_cast<double>(plan.items.size()) * 0.1});
+    return true;
+  };
+  auto push_dns = [&](const GURL& origin) {
+    const GURL normalized = origin.GetOrigin();
+    if (!BlackboxNetOriginIsSpeculationSafe(normalized)) {
+      return;
+    }
+    // Preconnect implies DNS; only warm bare lookups for origins that are
+    // NOT already preconnected.
+    for (const BlackboxNetPlanItem& item : plan.items) {
+      if (item.origin == normalized) {
+        return;
+      }
+    }
+    if (plan.items.size() >=
+        budget.max_preconnects + budget.max_dns_prefetches) {
+      return;
+    }
+    plan.items.push_back({normalized, BlackboxNetAction::kDnsPrefetch,
+                          0.5 - static_cast<double>(plan.items.size()) * 0.05});
+  };
+
+  // 1. The engine origin: highest-value warm target, always first.
+  push_preconnect(engine_origin);
+  // 2. The highlighted suggestion (explicit intent: arrow-key / hover).
+  push_preconnect(highlighted_origin);
+  // 3. Best known destination while preconnect slots remain.
+  const std::string top = TopKnownOrigin(records, now_ms);
+  if (!top.empty()) {
+    push_preconnect(GURL(top));
+  }
+  // 4. DNS for the intent targets that did not fit the preconnect slots;
+  //    the dedupe inside push_dns skips anything already preconnected
+  //    (preconnect implies DNS) and anything not speculation-safe.
+  push_dns(highlighted_origin);
+  if (!top.empty()) {
+    push_dns(GURL(top));
+  }
+
+  return plan;
+}
+
 }  // namespace blackbox

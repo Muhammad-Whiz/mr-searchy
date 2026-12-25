@@ -16,6 +16,14 @@
 // measured on the performance baseline (docs/implementation/PERFORMANCE_BASELINE.md);
 // nothing here claims numbers before they are measured.
 //
+// Low-bandwidth profile: the same prediction is worth MORE on slow links
+// (every saved round trip is a full RTT), but speculative traffic itself is
+// the scarce resource there — so the budget scales DOWN with quality while
+// the warm-up STARTS EARLIER (search-intent plan fires on omnibox focus,
+// before the first keystroke). The defer advice exposes the resource-class
+// policy the net layer applies in M2; it is a policy enum here, not a hook
+// into //net.
+//
 // The scoring core is pure (no net/, no chrome/ deps) and unit-testable; the
 // actual socket work is delegated to BlackboxPreconnectExecutor, which the views
 // layer binds to net::PreconnectManager (M2 patch). The same policy exists
@@ -70,6 +78,48 @@ class BlackboxPreconnectExecutor {
   virtual void DnsPrefetch(const GURL& origin) = 0;
 };
 
+// ---------------------------------------------------------------- quality
+//
+// Coarse connection-quality buckets from Network Quality Estimator-style
+// inputs (RTT and downlink bandwidth). The views/net layer feeds real NQE
+// values in M2; here the classification is pure and unit-tested.
+enum class BlackboxNetQuality {
+  kUnknown,      // no valid measurements — use default (fast) budget
+  kFast,         // responsive and wide
+  kConstrained,  // usable but limited
+  kSlow,         // high RTT or narrow pipe: every round trip hurts
+};
+
+BlackboxNetQuality BlackboxClassifyNetQuality(int64_t rtt_ms, int downlink_kbps);
+
+// Quality-scaled politeness budget. On slow links fewer targets get warmed
+// (speculation itself is the scarce resource), but the ONE target that is
+// warmed is the one the user is nearly certain to need (see
+// BuildSearchIntentPlan).
+BlackboxNetBudget BlackboxNetBudgetForQuality(BlackboxNetQuality quality);
+
+// Resource-class deferral advice for the net layer (M2 wiring): what to
+// deprioritize when the connection is constrained. Policy only — no //net
+// dependency here.
+enum class BlackboxDeferAdvice {
+  kNone,           // fetch normally
+  kDeferImages,    // image subresources wait for first paint
+  kDeferHeavyMedia // images AND video/poster-class loads wait
+};
+
+BlackboxDeferAdvice BlackboxDeferAdviceForQuality(BlackboxNetQuality quality);
+
+// ---------------------------------------------------- search-intent plan
+//
+// The "slow search engine becomes faster" path, honestly stated: nothing
+// makes the ENGINE itself faster; what changes is WHEN its handshake
+// happens. This plan is executed on omnibox focus and on explicit suggestion
+// intent (arrow-key highlight / hover), so the engine origin's TCP+TLS
+// handshake is already in flight before the user finishes typing.
+struct BlackboxSearchIntentPlan {
+  std::vector<BlackboxNetPlanItem> items;
+};
+
 class BlackboxNetAccelerator {
  public:
   explicit BlackboxNetAccelerator(BlackboxNetBudget budget = BlackboxNetBudget());
@@ -85,6 +135,21 @@ class BlackboxNetAccelerator {
   // on omnibox focus (prefetches before first keystroke matter).
   void ExecutePlan(const std::vector<BlackboxNetPlanItem>& plan,
                    BlackboxPreconnectExecutor* executor) const;
+
+  // Search-intent warm plan (executed on omnibox focus / suggestion intent).
+  // Composition, in strict priority order and quality-scaled:
+  //   1. engine origin preconnect — where the user lands with near-certainty;
+  //   2. highlighted suggestion's origin preconnect (explicit intent signal);
+  //   3. best known destination preconnect while preconnect budget remains;
+  //   4. DNS prefetch for known destinations beyond the preconnect slots
+  //      (DNS is cheap; preconnected origins are skipped — DNS is implied).
+  // Everything passes the speculation-safety gate; duplicates are merged.
+  BlackboxSearchIntentPlan BuildSearchIntentPlan(
+      const GURL& engine_origin,
+      const GURL& highlighted_origin,
+      const std::vector<BlackboxDestinationRecord>& records,
+      BlackboxNetQuality quality,
+      int64_t now_ms) const;
 
   // Record a committed navigation (origin updated for recency scoring).
   static BlackboxDestinationRecord RecordVisit(const BlackboxDestinationRecord& record,

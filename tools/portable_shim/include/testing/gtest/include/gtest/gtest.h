@@ -161,8 +161,6 @@ class FatalRecorder {
   std::string detail_;
 };
 
-inline bool AlwaysTrue() { return true; }
-
 }  // namespace blackbox_shim
 
 // ----------------------------------------------------------- macro machinery
@@ -225,7 +223,6 @@ inline bool AlwaysTrue() { return true; }
 #define ASSERT_EQ(a, b)                                                     \
   BLACKBOX_SHIM_STATEMENT_                                                        \
   if ((a) == (b)) ;                                                         \
-  else if (::blackbox_shim::AlwaysTrue()) ;                                       \
   else return ::blackbox_shim::FatalRecorder(__FILE__, __LINE__, "ASSERT_EQ",     \
                                        #a " == " #b)(a, b) =                \
            ::blackbox_shim::StreamMsg()
@@ -233,14 +230,12 @@ inline bool AlwaysTrue() { return true; }
 #define ASSERT_TRUE(x)                                                      \
   BLACKBOX_SHIM_STATEMENT_                                                        \
   if (static_cast<bool>(x)) ;                                               \
-  else if (::blackbox_shim::AlwaysTrue()) ;                                       \
   else return ::blackbox_shim::FatalRecorder(__FILE__, __LINE__, "ASSERT_TRUE",   \
                                        #x)() = ::blackbox_shim::StreamMsg()
 
 #define ASSERT_FALSE(x)                                                     \
   BLACKBOX_SHIM_STATEMENT_                                                        \
   if (!static_cast<bool>(x)) ;                                              \
-  else if (::blackbox_shim::AlwaysTrue()) ;                                       \
   else return ::blackbox_shim::FatalRecorder(__FILE__, __LINE__, "ASSERT_FALSE",  \
                                        #x)() = ::blackbox_shim::StreamMsg()
 

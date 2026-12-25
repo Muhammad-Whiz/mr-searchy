@@ -142,4 +142,115 @@ TEST(BlackboxNetAcceleratorTest, RecordVisitUpdatesRecencyAndVisits) {
   EXPECT_EQ(updated.last_visit_ms, kNow);
 }
 
+// ------------------------------------------------------------ quality profile
+
+TEST(BlackboxNetAcceleratorTest, QualityClassificationBoundaries) {
+  EXPECT_EQ(BlackboxClassifyNetQuality(50, 50000), BlackboxNetQuality::kFast);
+  EXPECT_EQ(BlackboxClassifyNetQuality(250, 2000), BlackboxNetQuality::kFast);
+  EXPECT_EQ(BlackboxClassifyNetQuality(251, 100000), BlackboxNetQuality::kConstrained);
+  EXPECT_EQ(BlackboxClassifyNetQuality(800, 150), BlackboxNetQuality::kConstrained);
+  EXPECT_EQ(BlackboxClassifyNetQuality(801, 100000), BlackboxNetQuality::kSlow);
+  EXPECT_EQ(BlackboxClassifyNetQuality(100, 149), BlackboxNetQuality::kSlow);
+  // Invalid measurements stay unknown (never misread as fast or slow).
+  EXPECT_EQ(BlackboxClassifyNetQuality(0, 0), BlackboxNetQuality::kUnknown);
+  EXPECT_EQ(BlackboxClassifyNetQuality(-5, 1000), BlackboxNetQuality::kUnknown);
+}
+
+TEST(BlackboxNetAcceleratorTest, BudgetShrinksMonotonicallyWithQuality) {
+  const auto fast = BlackboxNetBudgetForQuality(BlackboxNetQuality::kFast);
+  const auto constrained = BlackboxNetBudgetForQuality(BlackboxNetQuality::kConstrained);
+  const auto slow = BlackboxNetBudgetForQuality(BlackboxNetQuality::kSlow);
+  const auto unknown = BlackboxNetBudgetForQuality(BlackboxNetQuality::kUnknown);
+  EXPECT_LE(slow.max_preconnects, constrained.max_preconnects);
+  EXPECT_LE(constrained.max_preconnects, fast.max_preconnects);
+  EXPECT_LE(slow.max_dns_prefetches, constrained.max_dns_prefetches);
+  EXPECT_LE(constrained.max_dns_prefetches, fast.max_dns_prefetches);
+  EXPECT_EQ(unknown.max_preconnects, fast.max_preconnects);
+  // The slow-link budget still warms exactly one target.
+  EXPECT_EQ(slow.max_preconnects, 1u);
+}
+
+TEST(BlackboxNetAcceleratorTest, DeferAdviceEscalatesOnSlowLinks) {
+  EXPECT_EQ(BlackboxDeferAdviceForQuality(BlackboxNetQuality::kFast),
+            BlackboxDeferAdvice::kNone);
+  EXPECT_EQ(BlackboxDeferAdviceForQuality(BlackboxNetQuality::kUnknown),
+            BlackboxDeferAdvice::kNone);
+  EXPECT_EQ(BlackboxDeferAdviceForQuality(BlackboxNetQuality::kConstrained),
+            BlackboxDeferAdvice::kDeferImages);
+  EXPECT_EQ(BlackboxDeferAdviceForQuality(BlackboxNetQuality::kSlow),
+            BlackboxDeferAdvice::kDeferHeavyMedia);
+}
+
+// ------------------------------------------------------- search-intent plan
+
+TEST(BlackboxNetAcceleratorTest, EngineOriginIsAlwaysTheFirstWarmTarget) {
+  BlackboxNetAccelerator accel;
+  const auto plan = accel.BuildSearchIntentPlan(
+      GURL("https://www.google.com/"), GURL(), {}, BlackboxNetQuality::kSlow,
+      /*now_ms=*/1000);
+  ASSERT_EQ(plan.items.size(), 1u);
+  EXPECT_EQ(plan.items[0].origin, GURL("https://www.google.com/"));
+  EXPECT_EQ(plan.items[0].action, BlackboxNetAction::kPreconnect);
+}
+
+TEST(BlackboxNetAcceleratorTest, HighlightedOriginWinsSecondSlotWhenBudgetAllows) {
+  BlackboxNetAccelerator accel;
+  const auto plan = accel.BuildSearchIntentPlan(
+      GURL("https://www.google.com/"), GURL("https://github.com/openai"),
+      {}, BlackboxNetQuality::kFast, /*now_ms=*/1000);
+  ASSERT_EQ(plan.items.size(), 2u);
+  EXPECT_EQ(plan.items[0].origin, GURL("https://www.google.com/"));
+  EXPECT_EQ(plan.items[1].origin, GURL("https://github.com/"));
+}
+
+TEST(BlackboxNetAcceleratorTest, SlowBudgetKeepsOnlyTheEnginePreconnect) {
+  BlackboxNetAccelerator accel;
+  const auto plan = accel.BuildSearchIntentPlan(
+      GURL("https://www.google.com/"), GURL("https://github.com/openai"),
+      {}, BlackboxNetQuality::kSlow, /*now_ms=*/1000);
+  // Empirically pinned composition (no known destinations recorded): the
+  // engine takes the single slow-link preconnect slot; the highlighted
+  // suggestion drops to DNS. With history present a third item would be
+  // the top destination's DNS entry.
+  ASSERT_EQ(plan.items.size(), 2u);
+  EXPECT_EQ(plan.items[0].origin, GURL("https://www.google.com/"));
+  EXPECT_EQ(plan.items[0].action, BlackboxNetAction::kPreconnect);
+  EXPECT_EQ(plan.items[1].origin, GURL("https://github.com/"));
+  EXPECT_EQ(plan.items[1].action, BlackboxNetAction::kDnsPrefetch);
+}
+
+TEST(BlackboxNetAcceleratorTest, HighlightedPrivateOriginIsNeverWarmed) {
+  BlackboxNetAccelerator accel;
+  const auto plan = accel.BuildSearchIntentPlan(
+      GURL("https://www.google.com/"), GURL("https://192.168.1.40/radius"),
+      {}, BlackboxNetQuality::kFast, /*now_ms=*/1000);
+  for (const auto& item : plan.items) {
+    EXPECT_NE(item.origin, GURL("https://192.168.1.40/"))
+        << "private-network origin must never be speculated to";
+  }
+  EXPECT_EQ(plan.items[0].origin, GURL("https://www.google.com/"));
+}
+
+TEST(BlackboxNetAcceleratorTest, HighlightedDuplicateOfEngineIsMerged) {
+  BlackboxNetAccelerator accel;
+  const auto plan = accel.BuildSearchIntentPlan(
+      GURL("https://www.google.com/"), GURL("https://www.google.com/"),
+      {}, BlackboxNetQuality::kFast, /*now_ms=*/1000);
+  EXPECT_EQ(plan.items.size(), 1u);
+}
+
+TEST(BlackboxNetAcceleratorTest, KnownDestinationFillsThirdSlotAndDnsSkipsPreconnected) {
+  BlackboxNetAccelerator accel;
+  const std::vector<BlackboxDestinationRecord> records = {
+      BlackboxNetAccelerator::RecordVisit(BlackboxDestinationRecord{"https://news.ycombinator.com", 9, 900000}, 1000000),
+  };
+  const auto plan = accel.BuildSearchIntentPlan(
+      GURL("https://www.google.com/"), GURL("https://github.com/openai"),
+      records, BlackboxNetQuality::kFast, /*now_ms=*/1000000);
+  // Engine + highlighted + top-known all preconnect (fast budget = 3);
+  // the DNS passes dedupe against the preconnected set.
+  ASSERT_EQ(plan.items.size(), 3u);
+  EXPECT_EQ(plan.items[2].origin, GURL("https://news.ycombinator.com/"));
+  EXPECT_EQ(plan.items[2].action, BlackboxNetAction::kPreconnect);
+}
 }  // namespace blackbox

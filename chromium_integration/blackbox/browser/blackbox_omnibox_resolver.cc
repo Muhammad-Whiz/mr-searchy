@@ -50,6 +50,12 @@ const char* HomeFor(BlackboxSearchEngine engine) {
 
 }  // namespace
 
+GURL BlackboxEngineOriginURL(BlackboxSearchEngine engine) {
+  // The home URLs are scheme://host/ — already canonical origins; deriving
+  // them here keeps the template table the single source of truth.
+  return GURL(HomeFor(engine));
+}
+
 std::optional<BlackboxSearchEngine> BlackboxOmniboxBangEngine(const std::string& input) {
   static const struct {
     const char* bang;

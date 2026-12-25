@@ -32,6 +32,10 @@ enum class BlackboxSearchEngine {
   kEcosia,
 };
 
+// Origin of the search engine's query endpoint (scheme://host/ form) —
+// the warm-up target the net accelerator uses for search-intent planning.
+GURL BlackboxEngineOriginURL(BlackboxSearchEngine engine);
+
 // Bang prefixes: "!d " -> DuckDuckGo, "!b " -> Brave, "!s " -> Startpage,
 // "!e " -> Ecosia, "!g " -> Google (explicit).
 // Returns nullopt when the input has no bang.

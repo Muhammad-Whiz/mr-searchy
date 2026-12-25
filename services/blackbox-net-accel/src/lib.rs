@@ -229,8 +229,151 @@ fn normalize_origin(origin: &str) -> String {
     format!("https://{authority}/")
 }
 
+
+/// ------------------------------------------------------------- quality
+///
+/// Coarse connection-quality buckets from Network Quality Estimator-style
+/// inputs. PARITY NOTE: the C++ implementation in
+/// chromium_integration/blackbox/browser/blackbox_net_accelerator.{h,cc} is the
+/// source of truth for these constants; keep them in sync (both sides are
+/// unit-tested against the same thresholds).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Quality {
+    /// No valid measurements — behave as fast (under-warming costs latency,
+    /// over-warming on fast links costs little).
+    Unknown,
+    Fast,
+    Constrained,
+    Slow,
+}
+
+/// Classification thresholds:
+///   fast        = sub-250 ms RTT AND >= 2 Mbps
+///   constrained = sub-800 ms RTT AND >= 150 kbps
+///   slow        = anything worse on either axis
+pub fn classify_quality(rtt_ms: i64, downlink_kbps: i32) -> Quality {
+    if rtt_ms <= 0 || downlink_kbps <= 0 {
+        return Quality::Unknown;
+    }
+    if rtt_ms <= 250 && downlink_kbps >= 2000 {
+        Quality::Fast
+    } else if rtt_ms <= 800 && downlink_kbps >= 150 {
+        Quality::Constrained
+    } else {
+        Quality::Slow
+    }
+}
+
+/// Quality-scaled politeness budget: fewer warmed targets on slow links,
+/// where speculation itself is the scarce resource.
+pub fn budget_for_quality(quality: Quality) -> Budget {
+    match quality {
+        Quality::Fast | Quality::Unknown => Budget { max_preconnects: 3, max_dns_prefetches: 8 },
+        Quality::Constrained => Budget { max_preconnects: 2, max_dns_prefetches: 6 },
+        Quality::Slow => Budget { max_preconnects: 1, max_dns_prefetches: 4 },
+    }
+}
+
+/// Resource-class deferral advice for the net layer (policy only — the
+/// browser process applies it; this crate never touches sockets).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeferAdvice {
+    None,
+    DeferImages,
+    DeferHeavyMedia,
+}
+
+pub fn defer_advice_for_quality(quality: Quality) -> DeferAdvice {
+    match quality {
+        Quality::Fast | Quality::Unknown => DeferAdvice::None,
+        Quality::Constrained => DeferAdvice::DeferImages,
+        Quality::Slow => DeferAdvice::DeferHeavyMedia,
+    }
+}
+
+/// Best known destination by frequency x recency (no prefix term — the
+/// intent plan has no keystrokes yet). Mirrors the C++ TopKnownOrigin.
+fn top_known_origin(records: &[DestinationRecord], now_ms: i64) -> Option<String> {
+    let mut best: Option<(f64, String)> = None;
+    for r in records {
+        if !origin_is_speculation_safe(&r.origin) {
+            continue;
+        }
+        let age_ms = (now_ms - r.last_visit_ms).max(0);
+        let age_days = age_ms as f64 / (24.0 * 60.0 * 60.0 * 1000.0);
+        let recency = 0.5_f64.powf(age_days / RECENCY_HALF_LIFE_DAYS);
+        let freq = (r.visits as f64 / 10.0).min(1.0);
+        let score = W_FREQUENCY * freq + W_RECENCY * recency;
+        if best.as_ref().map(|(s, _)| score > *s).unwrap_or(true) {
+            best = Some((score, normalize_origin(&r.origin)));
+        }
+    }
+    best.map(|(_, origin)| origin)
+}
+
+/// Search-intent warm plan — the "slow search engine becomes faster" path,
+/// honestly stated: nothing makes the ENGINE itself faster; what changes is
+/// WHEN its handshake happens. Composed in strict priority order:
+///   1. engine origin preconnect (near-certain destination),
+///   2. highlighted suggestion preconnect (explicit intent),
+///   3. best known destination preconnect while slots remain,
+///   4. DNS for intent targets that did not fit the preconnect slots
+///      (preconnected origins are skipped — DNS is implied).
+pub fn search_intent_plan(
+    engine_origin: &str,
+    highlighted_origin: &str,
+    records: &[DestinationRecord],
+    quality: Quality,
+    now_ms: i64,
+) -> Plan {
+    let budget = budget_for_quality(quality);
+    let mut items: Vec<PlanItem> = Vec::new();
+
+    let mut push_preconnect = |origin: &str, items: &mut Vec<PlanItem>| {
+        if !origin_is_speculation_safe(origin) || items.len() >= budget.max_preconnects {
+            return;
+        }
+        let normalized = normalize_origin(origin);
+        if items.iter().any(|i| i.origin == normalized) {
+            return; // dedupe
+        }
+        let score = 1.0 - items.len() as f64 * 0.1;
+        items.push(PlanItem { origin: normalized, action: Action::Preconnect, score });
+    };
+
+    push_preconnect(engine_origin, &mut items);
+    push_preconnect(highlighted_origin, &mut items);
+    let top = top_known_origin(records, now_ms);
+    if let Some(ref origin) = top {
+        push_preconnect(origin, &mut items);
+    }
+
+    // DNS for intent targets that did not fit the preconnect slots.
+    let mut push_dns = |origin: &str, items: &mut Vec<PlanItem>| {
+        if !origin_is_speculation_safe(origin) {
+            return;
+        }
+        let normalized = normalize_origin(origin);
+        if items.iter().any(|i| i.origin == normalized) {
+            return; // preconnect implies DNS
+        }
+        if items.len() >= budget.max_preconnects + budget.max_dns_prefetches {
+            return;
+        }
+        let score = 0.5 - items.len() as f64 * 0.05;
+        items.push(PlanItem { origin: normalized, action: Action::DnsPrefetch, score });
+    };
+    push_dns(highlighted_origin, &mut items);
+    if let Some(ref origin) = top {
+        push_dns(origin, &mut items);
+    }
+
+    Plan { items }
+}
+
 #[cfg(test)]
 mod tests {
+
     use super::*;
 
     const NOW: i64 = 1_000_000_000_000;
@@ -348,5 +491,124 @@ mod tests {
         let records = vec![rec("http://insecure.example/", 100, 0), rec("https://192.168.0.9/", 99, 0)];
         let plan = build_plan("", &records, Budget::default(), NOW);
         assert!(plan.items.is_empty());
+    }
+
+    // ------------------------------------------------------- quality tests
+
+    #[test]
+    fn quality_classification_boundaries() {
+        assert_eq!(classify_quality(50, 50_000), Quality::Fast);
+        assert_eq!(classify_quality(250, 2_000), Quality::Fast);
+        assert_eq!(classify_quality(251, 100_000), Quality::Constrained);
+        assert_eq!(classify_quality(800, 150), Quality::Constrained);
+        assert_eq!(classify_quality(801, 100_000), Quality::Slow);
+        assert_eq!(classify_quality(100, 149), Quality::Slow);
+        assert_eq!(classify_quality(0, 0), Quality::Unknown);
+        assert_eq!(classify_quality(-5, 1_000), Quality::Unknown);
+    }
+
+    #[test]
+    fn budget_shrinks_monotonically_with_quality() {
+        let fast = budget_for_quality(Quality::Fast);
+        let constrained = budget_for_quality(Quality::Constrained);
+        let slow = budget_for_quality(Quality::Slow);
+        let unknown = budget_for_quality(Quality::Unknown);
+        assert!(slow.max_preconnects <= constrained.max_preconnects);
+        assert!(constrained.max_preconnects <= fast.max_preconnects);
+        assert!(slow.max_dns_prefetches <= constrained.max_dns_prefetches);
+        assert!(constrained.max_dns_prefetches <= fast.max_dns_prefetches);
+        assert_eq!(unknown.max_preconnects, fast.max_preconnects);
+        assert_eq!(slow.max_preconnects, 1);
+    }
+
+    #[test]
+    fn defer_advice_escalates_on_slow_links() {
+        assert_eq!(defer_advice_for_quality(Quality::Fast), DeferAdvice::None);
+        assert_eq!(defer_advice_for_quality(Quality::Unknown), DeferAdvice::None);
+        assert_eq!(defer_advice_for_quality(Quality::Constrained), DeferAdvice::DeferImages);
+        assert_eq!(defer_advice_for_quality(Quality::Slow), DeferAdvice::DeferHeavyMedia);
+    }
+
+    // ------------------------------------------------ search-intent tests
+
+    #[test]
+    fn engine_origin_is_always_the_first_warm_target() {
+        let plan = search_intent_plan("https://www.google.com/", "", &[], Quality::Slow, NOW);
+        assert_eq!(plan.items.len(), 1);
+        assert_eq!(plan.items[0].origin, "https://www.google.com/");
+        assert_eq!(plan.items[0].action, Action::Preconnect);
+    }
+
+    #[test]
+    fn highlighted_origin_wins_second_slot_when_budget_allows() {
+        let plan = search_intent_plan(
+            "https://www.google.com/",
+            "https://github.com/openai",
+            &[],
+            Quality::Fast,
+            NOW,
+        );
+        assert_eq!(plan.items.len(), 2);
+        assert_eq!(plan.items[0].origin, "https://www.google.com/");
+        assert_eq!(plan.items[1].origin, "https://github.com/");
+    }
+
+    #[test]
+    fn slow_budget_keeps_only_the_engine_preconnect() {
+        let plan = search_intent_plan(
+            "https://www.google.com/",
+            "https://github.com/openai",
+            &[],
+            Quality::Slow,
+            NOW,
+        );
+        assert_eq!(plan.items.len(), 2);
+        assert_eq!(plan.items[0].origin, "https://www.google.com/");
+        assert_eq!(plan.items[0].action, Action::Preconnect);
+        assert_eq!(plan.items[1].origin, "https://github.com/");
+        assert_eq!(plan.items[1].action, Action::DnsPrefetch);
+    }
+
+    #[test]
+    fn highlighted_private_origin_is_never_warmed() {
+        let plan = search_intent_plan(
+            "https://www.google.com/",
+            "https://192.168.1.40/radius",
+            &[],
+            Quality::Fast,
+            NOW,
+        );
+        assert!(!plan
+            .items
+            .iter()
+            .any(|i| i.origin == "https://192.168.1.40/"));
+        assert_eq!(plan.items[0].origin, "https://www.google.com/");
+    }
+
+    #[test]
+    fn highlighted_duplicate_of_engine_is_merged() {
+        let plan = search_intent_plan(
+            "https://www.google.com/",
+            "https://www.google.com/",
+            &[],
+            Quality::Fast,
+            NOW,
+        );
+        assert_eq!(plan.items.len(), 1);
+    }
+
+    #[test]
+    fn known_destination_fills_third_slot_and_dns_skips_preconnected() {
+        let records = vec![rec("https://news.ycombinator.com/", 9, 1)];
+        let plan = search_intent_plan(
+            "https://www.google.com/",
+            "https://github.com/openai",
+            &records,
+            Quality::Fast,
+            NOW,
+        );
+        assert_eq!(plan.items.len(), 3);
+        assert_eq!(plan.items[2].origin, "https://news.ycombinator.com/");
+        assert_eq!(plan.items[2].action, Action::Preconnect);
     }
 }

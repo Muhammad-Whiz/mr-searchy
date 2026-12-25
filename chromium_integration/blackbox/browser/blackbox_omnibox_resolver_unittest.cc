@@ -79,4 +79,17 @@ TEST(BlackboxOmniboxResolverTest, AllEnginesHaveTemplates) {
   }
 }
 
+TEST(BlackboxOmniboxResolverTest, EveryEngineHasAHttsOriginForIntentWarmup) {
+  for (BlackboxSearchEngine e :
+       {BlackboxSearchEngine::kGoogle, BlackboxSearchEngine::kDuckDuckGo,
+        BlackboxSearchEngine::kBing, BlackboxSearchEngine::kBrave,
+        BlackboxSearchEngine::kStartpage, BlackboxSearchEngine::kEcosia}) {
+    const GURL origin = BlackboxEngineOriginURL(e);
+    EXPECT_TRUE(origin.is_valid()) << "engine " << static_cast<int>(e);
+    EXPECT_TRUE(origin.SchemeIs("https")) << "engine " << static_cast<int>(e);
+    EXPECT_FALSE(origin.host().empty()) << "engine " << static_cast<int>(e);
+  }
+  EXPECT_EQ(BlackboxEngineOriginURL(BlackboxSearchEngine::kDuckDuckGo),
+            GURL("https://duckduckgo.com/"));
+}
 }  // namespace blackbox
