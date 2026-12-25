@@ -9,7 +9,8 @@
 #   3. YAML validity     (tools/verify/check_yaml.py)
 #   4. patch pipeline    (apply_patches.py apply+verify into a temp fixture tree)
 #   5. SBOM generation   (fails if any dependency lacks a license)
-#   6. Rust tests        (cargo test --workspace) — skipped with SKIP_RUST=1
+#   6. theme tokens      (tools/verify/check_themes.py — WCAG AA + preset sync)
+#   7. Rust tests        (cargo test --workspace) — skipped with SKIP_RUST=1
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -23,7 +24,7 @@ head() { printf '\n== %s ==\n' "$1"; }
 # 1. shell syntax -------------------------------------------------------------
 head "shell syntax"
 SH_FAIL=0
-for f in build/*.sh tools/verify/*.sh; do
+for f in build/*.sh tools/verify/*.sh tools/host/*.sh; do
   [[ -e "$f" ]] || continue
   if bash -n "$f" 2>/dev/null; then ok "bash -n $f"; else bad "bash -n $f"; SH_FAIL=1; fi
 done
@@ -56,7 +57,11 @@ rm -rf "$FIX_BASE"
 head "SBOM generation"
 if python3 tools/sbom/generate_sbom.py; then ok "generate_sbom"; else bad "generate_sbom"; fi
 
-# 6. Rust ---------------------------------------------------------------------
+# 6. theme tokens ---------------------------------------------------------------
+head "theme tokens (WCAG + preset sync)"
+if python3 tools/verify/check_themes.py; then ok "check_themes"; else bad "check_themes"; fi
+
+# 7. Rust ---------------------------------------------------------------------
 head "Rust tests"
 if [[ "${SKIP_RUST:-0}" == "1" ]]; then
   printf '  SKIP  cargo (SKIP_RUST=1)\n'
