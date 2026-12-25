@@ -55,21 +55,50 @@ run_all: all executed gates passed
 ```
 
 CI (all three OSes) runs the **same script** with Rust installed, adding the
-Rust workspace test pass (`cargo test --workspace`): **17 unit tests** across
+Rust workspace test pass (`cargo test --workspace`): **18 unit tests** across
 the two crates — workspace creation/duplicate/limit/removal guards, tab-sleep
 vetoes for every hard protection (media, form input, upload, download,
 pinned) + clock-skew safety, download queue bounds, concurrency cap,
-pause/resume, progress-overflow rejection, failure terminality. Rust results
-are reported from the CI runs on this push, not asserted locally.
+pause/resume, progress-overflow rejection, failure terminality.
+
+## 2b. CI results — final, all three platforms (real, 2026-12-25)
+
+Commit `f833ec3` — **CI (Linux): success · CI (Windows): success · CI (macOS): success.**
+
+Extracted verbatim from the Linux runner log (identical suites on the other two):
+
+```
+yaml: 6 checked, 0 failed
+applied: 10 file(s) into <fixture-tree>   verified: 10 file(s)
+SBOM written: sbom/cyclonedx.json (10 components, all licensed)
+running 7 tests   test result: ok. 7 passed; 0 failed    (blackbox-download-queue)
+running 11 tests  test result: ok. 11 passed; 0 failed   (blackbox-workspace-core)
+run_all: all executed gates passed
+```
+
+**Iteration log — how CI earned its green (no results were assumed):**
+
+| Run | Result | Root cause (from real logs) | Fix |
+|---|---|---|---|
+| 1 (Linux, Windows, macOS) | failure | `.gitignore` pattern `src/` also matched `services/*/src/` — Rust sources never committed; cargo: "no targets specified" | root-anchored `/src/` (`4d6fab8`) |
+| 1 (macOS only, additional) | failure | `pip3 install` blocked by PEP 668 `externally-managed-environment` | `--break-system-packages` fallback (`4d6fab8`) |
+| 2 | failure | real rustc errors E0369 (`&String + &String`) and E0507 (move out of shared ref) — caught by CI, fixed per rustc's own diagnostics (`921e53f`) |
+| 3 | failure | `removal_guards` test asserted the wrong invariant: the first-created workspace is the active one, so removing the *second* workspace correctly succeeds — domain logic right, test wrong (`f833ec3`) |
+| 4 | **green** | — | — |
+
+This loop is exactly the §10 contract working as intended: nothing was
+declared passing until a real runner said so.
 
 ## 3. What runs today vs what does not (mandatory honesty)
 
-**Runs and is verified today:**
-- The entire verification suite (above) — locally and on all three CI runners.
+**Runs and is verified today (CI green on all three OSes, commit `f833ec3`):**
+- The entire verification suite (above) — locally and on the Windows, macOS
+  and Linux CI runners.
 - The patch pipeline end-to-end: plan → apply → byte-verify of all 10 product
   files into a tree, producing `.blackbox/patches-applied.json` state.
 - The SBOM gate (fails the build if any dependency lacks a license).
 - The bootstrap script's pin-reading, precondition checks and dry-run mode.
+- All 18 Rust unit tests, on every platform.
 
 **Does NOT run yet, and is not claimed:**
 - **No Chromium build has been executed.** The sandbox lacks sudo, disk and
