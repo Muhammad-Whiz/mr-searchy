@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Bookmarks — Blackbox</title>
+<link rel="stylesheet" href="/page.css">
+<style id="blackbox-tokens"></style>
+</head>
+<body>
+<div class="page">
+  <div class="page-head">
+    <div class="page-title">Bookmarks</div>
+    <div class="page-count" id="count"></div>
+  </div>
+  <div class="page-tools">
+    <input id="filter" type="text" placeholder="Filter bookmarks" aria-label="Filter bookmarks">
+  </div>
+  <div class="row-list" id="list"></div>
+  <div class="empty" id="empty" hidden>Star a page with the omnibox star to bookmark it.</div>
+</div>
+<script>
+async function load(q) {
+  let items = await (await fetch('blackbox://api/bookmarks')).json();
+  if (q) items = items.filter(b => (b.title + ' ' + b.url).toLowerCase().includes(q.toLowerCase()));
+  const list = document.getElementById('list');
+  list.textContent = '';
+  document.getElementById('count').textContent = items.length + ' saved';
+  document.getElementById('empty').hidden = items.length > 0;
+  for (const b of items) {
+    const row = document.createElement('div');
+    row.className = 'row-item';
+    row.innerHTML = `<a class="t" href="${b.url}" style="max-width:320px">${b.title.slice(0,60)}</a><a class="u" href="${b.url}">${b.url.slice(0,90)}</a>`;
+    const del = document.createElement('button');
+    del.className = 'del'; del.textContent = 'Remove';
+    del.addEventListener('click', async () => {
+      await fetch('blackbox://api/bookmarks-remove', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ url: b.url }) });
+      load(document.getElementById('filter').value.trim());
+    });
+    row.appendChild(del);
+    list.appendChild(row);
+  }
+}
+
+document.getElementById('filter').addEventListener('input', e => load(e.target.value.trim()));
+
+(async function() {
+  document.getElementById('blackbox-tokens').textContent = await (await fetch('blackbox://api/tokens')).text();
+  load('');
+})();
+</script>
+</body>
+</html>

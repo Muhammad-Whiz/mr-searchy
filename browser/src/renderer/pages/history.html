@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>History — Blackbox</title>
+<link rel="stylesheet" href="/page.css">
+<style id="blackbox-tokens"></style>
+</head>
+<body>
+<div class="page">
+  <div class="page-head">
+    <div class="page-title">History</div>
+    <div class="page-count" id="count"></div>
+  </div>
+  <div class="page-tools">
+    <input id="filter" type="text" placeholder="Filter history" aria-label="Filter history">
+    <button class="btn danger" id="clear">Clear all</button>
+  </div>
+  <div class="row-list" id="list"></div>
+  <div class="empty" id="empty" hidden>Nothing here yet.</div>
+</div>
+<script>
+function ago(ts) {
+  const s = Math.max(1, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return s + 's ago';
+  if (s < 3600) return Math.round(s / 60) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  return Math.round(s / 86400) + 'd ago';
+}
+
+async function load(q) {
+  const items = await (await fetch('blackbox://api/history?limit=200' + (q ? '&q=' + encodeURIComponent(q) : ''))).json();
+  const list = document.getElementById('list');
+  list.textContent = '';
+  document.getElementById('count').textContent = items.length + ' entries';
+  document.getElementById('empty').hidden = items.length > 0;
+  for (const h of items) {
+    const a = document.createElement('a');
+    a.className = 'row-item'; a.href = h.url;
+    a.innerHTML = `<span class="t">${h.title.slice(0,70)}</span><span class="u">${h.url.slice(0,90)}</span><span class="when">${ago(h.ts)}</span>`;
+    list.appendChild(a);
+  }
+}
+
+document.getElementById('filter').addEventListener('input', e => load(e.target.value.trim()));
+document.getElementById('clear').addEventListener('click', async () => {
+  await fetch('blackbox://api/history-clear', { method: 'POST' });
+  load('');
+});
+
+(async function() {
+  document.getElementById('blackbox-tokens').textContent = await (await fetch('blackbox://api/tokens')).text();
+  load('');
+})();
+</script>
+</body>
+</html>

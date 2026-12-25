@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>New tab — Blackbox</title>
+<link rel="stylesheet" href="/page.css">
+<style id="blackbox-tokens"></style>
+</head>
+<body>
+<div class="page">
+  <div class="ntp-hero">
+    <div class="ntp-logo"></div>
+    <div class="ntp-title">Blackbox</div>
+    <div class="ntp-tagline">The Internet, Reimagined — premium, private, and fast on any connection.</div>
+  </div>
+
+  <form class="ntp-search" id="search-form">
+    <input id="q" type="text" placeholder="Search the web, or type a URL" autofocus aria-label="Search">
+  </form>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="section-label">Recent</div>
+  <div class="row-list" id="recent"></div>
+
+  <div class="ntp-foot" id="foot"></div>
+</div>
+<script>
+const QUICK = [
+  ['Wikipedia', 'https://www.wikipedia.org/', 'W'],
+  ['GitHub', 'https://github.com/', 'G'],
+  ['Hacker News', 'https://news.ycombinator.com/', 'Y'],
+  ['DuckDuckGo', 'https://duckduckgo.com/', 'D'],
+  ['MDN', 'https://developer.mozilla.org/', 'M'],
+  ['Stack Overflow', 'https://stackoverflow.com/', 'S'],
+  ['YouTube', 'https://www.youtube.com/', 'U'],
+  ['Reddit', 'https://www.reddit.com/', 'R'],
+];
+
+function ago(ts) {
+  const s = Math.max(1, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return s + 's ago';
+  if (s < 3600) return Math.round(s / 60) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  return Math.round(s / 86400) + 'd ago';
+}
+
+(async function() {
+  const css = await (await fetch('blackbox://api/tokens')).text();
+  document.getElementById('blackbox-tokens').textContent = css;
+  const settings = await (await fetch('blackbox://api/settings')).json();
+
+  const tiles = document.getElementById('tiles');
+  for (const [name, url, ch] of QUICK) {
+    const a = document.createElement('a');
+    a.className = 'tile'; a.href = url;
+    a.innerHTML = `<span class="chip">${ch}</span><span class="lbl">${name}</span>`;
+    tiles.appendChild(a);
+  }
+
+  const recent = document.getElementById('recent');
+  const items = await (await fetch('blackbox://api/history?limit=8')).json();
+  if (!items.length) {
+    recent.innerHTML = '<div class="empty">Pages you visit will appear here.</div>';
+  } else {
+    for (const h of items) {
+      const a = document.createElement('a');
+      a.className = 'row-item'; a.href = h.url;
+      a.innerHTML = `<span class="t">${h.title.slice(0,60)}</span><span class="u">${h.url.slice(0,80)}</span><span class="when">${ago(h.ts)}</span>`;
+      recent.appendChild(a);
+    }
+  }
+
+  const eng = (settings.lite ? 'DuckDuckGo Lite' : 'DuckDuckGo');
+  document.getElementById('foot').textContent =
+    `Search: ${eng}  ·  Theme: ${settings.theme}  ·  Glass: ${settings.glass}  ·  ${settings.lite ? 'Lite Mode on' : 'Standard mode'}`;
+
+  document.getElementById('search-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = document.getElementById('q').value.trim();
+    if (!q) return;
+    let url;
+    if (/^https?:\/\//i.test(q) || /^blackbox:\/\//i.test(q)) url = q;
+    else if (/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(:\d+)?([/?#].*)?$/i.test(q) || /^localhost(:\d+)?/i.test(q)) url = 'https://' + q;
+    else {
+      const tpl = settings.lite ? 'https://html.duckduckgo.com/html/?q=' : 'https://duckduckgo.com/?q=';
+      url = tpl + encodeURIComponent(q);
+    }
+    location.href = url;
+  });
+})();
+</script>
+</body>
+</html>

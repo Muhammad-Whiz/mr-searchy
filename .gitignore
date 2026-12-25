@@ -27,3 +27,7 @@ sbom/*.tmp
 # Editors / OS
 .DS_Store
 Thumbs.db
+
+# Sandbox-track browser
+browser/node_modules/
+browser/test-results/

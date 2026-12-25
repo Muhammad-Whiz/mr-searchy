@@ -1,0 +1,16 @@
+{
+  "name": "blackbox-browser",
+  "productName": "Blackbox",
+  "version": "0.2.0",
+  "description": "Blackbox — a Chromium-engine browser with the Graphite Glass UI. Sandbox-first build track: the browser shell is 100% our code, rendering runs on the real Chromium engine shipped by the Electron runtime. The native C++ fork (chromium_integration/) is the follow-on track pending build-host approval.",
+  "main": "src/main/main.js",
+  "author": "The Blackbox Authors",
+  "license": "SEE LICENSE.md",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0"
+  }
+}
