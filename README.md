@@ -4,40 +4,63 @@
 
 # Blackbox
 
-**A premium, privacy-first, AI-native browser — engineered openly, built honestly.**
+**The Internet, Reimagined. — A premium, privacy-first, AI-native browser, engineered directly on Chromium.**
 
-[![Phase](https://img.shields.io/badge/status-Phase_1%20Proposal-3D7FFF?style=flat-square&labelColor=12151D)](docs/00-executive-summary.md)
-[![Engine](https://img.shields.io/badge/engine-Chromium--first-8B5CFF?style=flat-square&labelColor=12151D)](docs/01-research/engine-decision.md)
-[![Privacy](https://img.shields.io/badge/telemetry-zero-2EC48A?style=flat-square&labelColor=12151D)](docs/06-security/security.md)
-[![AI](https://img.shields.io/badge/AI-1%2C000%2B_providers_via_adapters-3D7FFF?style=flat-square&labelColor=12151D)](docs/02-architecture/ai-adapter-layer.md)
+[![Phase](https://img.shields.io/badge/status-Implementation%20authorized%20%C2%B7%20Milestone%200%20complete-2EC48A?style=flat-square&labelColor=12151D)](docs/implementation/APPROVAL.md)
+[![Engine](https://img.shields.io/badge/engine-Chromium%20162.0.8238.1%20%2B%20Blink%2FV8-8B5CFF?style=flat-square&labelColor=12151D)](PINNED_REVISIONS.md)
+[![CI Linux](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-linux.yml/badge.svg)](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-linux.yml)
+[![CI Windows](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-windows.yml/badge.svg)](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-windows.yml)
+[![CI macOS](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-macos.yml/badge.svg)](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-macos.yml)
+[![Security](https://img.shields.io/badge/sandbox%20%2B%20site%20isolation-never%20weakened-3D7FFF?style=flat-square&labelColor=12151D)](SECURITY.md)
 [![License](https://img.shields.io/badge/product-proprietary-6E7686?style=flat-square&labelColor=12151D)](LICENSE.md)
 
 </div>
 
 ---
 
-> **Approval gate active.** This repository contains the complete Phase-1 research, architecture and design proposal — **no browser implementation exists yet**, and none will begin until the project owner explicitly approves the plan. Design images below are **rendered design comps, not product screenshots.**
+> **Implementation authorized (2026-12-25).** The Phase-1 proposal below was reviewed and approved. Development has begun per the [authorization record](docs/implementation/APPROVAL.md): **direct Chromium integration, Blink rendering, V8 JavaScript, C++ product layer, Rust services** — no Electron, no WebView shell, no Gecko merge. All Phase-1 research, architecture and design documentation is preserved untouched. Design images below remain **rendered design comps, not product screenshots.**
 
 <div align="center"><img src="assets/mascot.svg" width="120" alt="Blackbox mascot"/></div>
 
 ---
 
-## What this repository is
+## Milestone status — honest board
 
-The full pre-implementation deliverable for Blackbox: verified source-level research of 14 upstream projects, the engine decision record, the system architecture, the design system, feature specifications (including 30 original proposals), the performance/security/licensing programs, and a costed 24-month roadmap — ending at a clear **STOP** for approval.
-
-## The research behind it
-
-14 repositories were inspected directly — trees, license files and patch layouts, not READMEs:
-
-| Engine tier | Library tier | Toolchain tier |
+| Milestone | Scope | Status |
 |---|---|---|
-| [chromium](docs/01-research/repo-discovery-engines.md#1-chromiumchromium) · [cef](docs/01-research/repo-discovery-engines.md#2-chromiumembeddedcef) · [gecko-dev](docs/01-research/repo-discovery-engines.md#5-mozillagecko-dev) · [servo](docs/01-research/repo-discovery-engines.md#8-servoservo) | [adblock-rust](docs/01-research/repo-discovery-libraries.md#1-braveadblock-rust) · [easylist](docs/01-research/repo-discovery-libraries.md#2-easylisteasylist) · [pdfium](docs/01-research/repo-discovery-libraries.md#3-pdfiumpdfium) · [playwright](docs/01-research/repo-discovery-libraries.md#4-microsoftplaywright) | [rust](docs/01-research/repo-discovery-toolchain.md#1-rust-langrust) · [tauri](docs/01-research/repo-discovery-toolchain.md#2-tauri-appstauri) |
-| [brave-core](docs/01-research/repo-discovery-engines.md#3-bravebrave-browser--bravebrave-core) · [ungoogled-chromium](docs/01-research/repo-discovery-engines.md#4-ungoogled-softwareungoogled-chromium) · [zen](docs/01-research/repo-discovery-engines.md#6-zen-browserdesktop) · [floorp](docs/01-research/repo-discovery-engines.md#7-floorp-projectsfloorp) | 9-point report per repo: architecture · modules · reuse · build-needed · license · complexity · maintenance · security | + dependency inventory & SBOM policy |
+| **M0 — Engineering foundation** | Chromium pin (`162.0.8238.1` by tag **and** SHA) · reproducible bootstrap · manifest-driven patch system · 10-file C++ product layer · 2 Rust services with 17 unit tests · CI on all 3 desktop OSes · licensed SBOM gate | **complete** — [report](docs/implementation/MILESTONE_0_REPORT.md) |
+| **M1 — Real browser shell** | First compiled product · real window · omnibox · tabs · menu · bookmarks · downloads · settings · first performance baseline | next — [roadmap](docs/implementation/ROADMAP.md) |
+| M2 — Cross-platform reliability | Windows/macOS/Linux builds verified per-OS · native integrations · packaging · crash recovery | planned |
+| M3 — Browser essentials | Profiles · history · permissions · tab lifecycle · shortcuts | planned |
+| M4 — Premium experience | Workspaces · vertical tabs · split view · Graphite Glass theme engine · motion system | planned |
+| M5 — Advanced capabilities | AI adapters (1,000+ providers) · Privacy Shield · PDF Studio · Wormhole · local AI · sync | planned |
 
-**Engine decision:** direct Chromium fork with a layered product module (Brave-pattern), CEF rejected as a product base, Gecko variant deferred behind an Engine Abstraction Layer. [Decision record](docs/01-research/engine-decision.md).
+**What runs today, stated plainly:** the full verification suite (patch-pipeline round-trip, SBOM license gate, YAML/shell/python gates, Rust unit tests) passes locally and on CI for Windows, macOS and Linux. **No Chromium build has been executed yet** — it requires a build host meeting [documented minimums](docs/implementation/BUILD_INFRASTRUCTURE.md) (16 vCPU / 64 GB RAM / 250 GB NVMe); the build workflow is wired and waits for that runner. Nothing is claimed beyond what is verified.
 
-## Architecture at a glance
+## Engineering foundation (Milestone 0)
+
+```
+blackbox/
+├── chromium_integration/     # C++ product layer, synced into the Chromium tree
+│   └── blackbox/            #   features · BrowserClient · startup metrics · design tokens
+├── patches/                  # PATCH_MANIFEST.yaml — every upstream deviation tracked
+├── build/                    # bootstrap.sh (depot_tools → pinned checkout → GN) · apply_patches.py
+├── services/                 # Rust services — safe-only, bounded, unit-tested
+│   ├── blackbox-workspace-core/    #   workspace model · tab-sleep veto policy
+│   └── blackbox-download-queue/    #   bounded download state machine
+├── .github/workflows/        # CI: Linux · Windows · macOS · self-hosted Chromium build
+├── tools/                    # verification suite (same gates locally and in CI) · SBOM · fixture
+├── dependencies/             # DEPS_INVENTORY.yaml → sbom/cyclonedx.json (CycloneDX 1.5)
+├── PINNED_REVISIONS.md       # Chromium tag + SHA, machine-parsed, provenance recorded
+├── SECURITY.md               # boundaries, reporting, SBOM/threat-model index
+└── docs/
+    ├── implementation/       # approval record · roadmap · M0 report · build infra · standards
+    └── 00…09/                # Phase-1 research, architecture, design, features, plans (preserved)
+```
+
+**Reproduce everything in one command:** `bash tools/verify/run_all.sh` — CI runs the identical script on every push.
+
+## Architecture (approved, binding)
 
 ```mermaid
 flowchart LR
@@ -47,9 +70,18 @@ flowchart LR
   EAL -.Phase 2.-> G["Gecko (never merged)"]
 ```
 
-Full detail: [system architecture](docs/02-architecture/system-architecture.md) · [AI adapter layer](docs/02-architecture/ai-adapter-layer.md) · [Rust subsystems](docs/02-architecture/rust-subsystems.md).
+Integration discipline: **additive-first** — product files sync into `chrome/browser/blackbox/` via the manifest; the single upstream touchpoint (BrowserClient installation) is a generated, committed, reviewed patch. [Decision record](docs/01-research/engine-decision.md) · [patch rulebook](docs/implementation/PATCH_MANAGEMENT.md) · [system architecture](docs/02-architecture/system-architecture.md).
 
-## Design preview (10 of 30 deliverables shipped as rendered comps)
+## The research behind it (Phase 1, preserved)
+
+14 repositories were inspected directly — trees, license files and patch layouts, not READMEs:
+
+| Engine tier | Library tier | Toolchain tier |
+|---|---|---|
+| [chromium](docs/01-research/repo-discovery-engines.md#1-chromiumchromium) · [cef](docs/01-research/repo-discovery-engines.md#2-chromiumembeddedcef) · [gecko-dev](docs/01-research/repo-discovery-engines.md#5-mozillagecko-dev) · [servo](docs/01-research/repo-discovery-engines.md#8-servoservo) | [adblock-rust](docs/01-research/repo-discovery-libraries.md#1-braveadblock-rust) · [easylist](docs/01-research/repo-discovery-libraries.md#2-easylisteasylist) · [pdfium](docs/01-research/repo-discovery-libraries.md#3-pdfiumpdfium) · [playwright](docs/01-research/repo-discovery-libraries.md#4-microsoftplaywright) | [rust](docs/01-research/repo-discovery-toolchain.md#1-rust-langrust) · [tauri](docs/01-research/repo-discovery-toolchain.md#2-tauri-appstauri) |
+| [brave-core](docs/01-research/repo-discovery-engines.md#3-bravebrave-browser--bravebrave-core) · [ungoogled-chromium](docs/01-research/repo-discovery-engines.md#4-ungoogled-softwareungoogled-chromium) · [zen](docs/01-research/repo-discovery-engines.md#6-zen-browserdesktop) · [floorp](docs/01-research/repo-discovery-engines.md#7-floorp-projectsfloorp) | 9-point report per repo: architecture · modules · reuse · build-needed · license · complexity · maintenance · security | + dependency inventory & SBOM policy |
+
+## Design preview (Graphite Glass — 10 of 30 comps shipped)
 
 | | |
 |---|---|
@@ -62,6 +94,19 @@ Gallery: [01-main-dark](assets/ui/01-main-dark.svg) · [02-main-light](assets/ui
 
 ## Documentation map
 
+**Implementation phase**
+| Document | Contents |
+|---|---|
+| [Approval record](docs/implementation/APPROVAL.md) | binding architecture decisions + prohibitions |
+| [Roadmap](docs/implementation/ROADMAP.md) | M0–M5 with concrete tasks and acceptance criteria |
+| [Milestone 0 report](docs/implementation/MILESTONE_0_REPORT.md) | real verification log · what runs / what does not |
+| [Build infrastructure](docs/implementation/BUILD_INFRASTRUCTURE.md) | measured minimums · the one remaining blocker |
+| [Patch management](docs/implementation/PATCH_MANAGEMENT.md) | rebase discipline for the pinned Chromium tree |
+| [Coding standards](docs/implementation/CODING_STANDARDS.md) | quality gates per language · definition of done |
+| [Pinned revisions](PINNED_REVISIONS.md) | Chromium 162.0.8238.1 @ SHA, provenance, rules |
+| [SECURITY.md](SECURITY.md) | reporting · boundaries · SBOM/threat-model index |
+
+**Phase 1 (preserved, pre-implementation)**
 | # | Document | Contents |
 |---|---|---|
 | 00 | [Executive summary](docs/00-executive-summary.md) | the 12-item final report + approval gate |
@@ -75,7 +120,7 @@ Gallery: [01-main-dark](assets/ui/01-main-dark.svg) · [02-main-light](assets/ui
 | 08 | [Roadmap](docs/08-roadmap/roadmap.md) | 24-month plan · [time & cost](docs/08-roadmap/cost-estimate.md) |
 | 09 | [Risks](docs/09-risks.md) | 10 ranked risks · 6 owner decisions |
 
-## Time & cost (computed, see [cost doc](docs/08-roadmap/cost-estimate.md))
+## Time & cost (Phase-1 record, computed — see [cost doc](docs/08-roadmap/cost-estimate.md))
 
 | Scenario | Shape | Total (incl. 15% contingency) |
 |---|---|---:|
@@ -83,17 +128,6 @@ Gallery: [01-main-dark](assets/ui/01-main-dark.svg) · [02-main-light](assets/ui
 | B — Standard team (recommended) | 10 engineers + staff · 24 months | **$5,308,400** |
 | C — Full vision | mobile + Gecko · 48 months | **$18,779,500** |
 
-Milestones from a 2027-01 kickoff: foundation **2027-03** → alpha **2027-09** → feature-complete **2028-03** → public beta **2028-08** → **v1.0 2029-01**.
+Original plan from a 2027-01 kickoff: foundation **2027-03** → alpha **2027-09** → feature-complete **2028-03** → public beta **2028-08** → **v1.0 2029-01**. Implementation actually began **2026-12-25** (see [roadmap](docs/implementation/ROADMAP.md)).
 
-## Status
-
-- [x] 14-repo source-level research with verified licenses
-- [x] Engine decision record (Chromium direct · CEF rejected · Gecko deferred)
-- [x] Architecture, design system, 10 rendered UI comps, feature specs, 30 proposals
-- [x] Performance/security/licensing/SBOM programs · roadmap · costs
-- [ ] **Owner approval** — engine decision, budget scenario, scope gates
-- [ ] (only after approval) implementation begins
-
----
-
-<sub>© Blackbox project. Product concept, research and design documents are proprietary (see [LICENSE.md](LICENSE.md)); verified third-party licenses are catalogued in the [licensing doc](docs/07-business/licensing.md). All design images are proposal-stage design comps.</sub>
+<sub>© Blackbox project. Product code, research and design documents are proprietary (see [LICENSE.md](LICENSE.md)); verified third-party licenses are catalogued in [dependencies/DEPS_INVENTORY.yaml](dependencies/DEPS_INVENTORY.yaml) and the [licensing doc](docs/07-business/licensing.md). All design images are proposal-stage design comps.</sub>
