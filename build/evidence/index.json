@@ -1,0 +1,10 @@
+{
+  "run": "phase-b steps 1-5",
+  "utc": "2026-12-25T10:00:02Z",
+  "pin": {
+    "tag": "162.0.8238.1",
+    "sha": "c9d7d871aabc1d893ba4ccffefe0b0482afd1285"
+  },
+  "steps": [1, 2, 3, 4, 5],
+  "status": "dry-run"
+}

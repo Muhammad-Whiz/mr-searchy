@@ -82,14 +82,37 @@ if [[ ! -d "$SRC/.git" ]]; then
   run fetch --no-history chromium "$BUILD_ROOT" || run fetch chromium "$BUILD_ROOT"
 fi
 run git -C "$SRC" fetch --tags origin
-OBSERVED_SHA="$(git -C "$SRC" rev-parse "refs/tags/$CHROMIUM_TAG^{commit}" 2>/dev/null || true)"
-if [[ -z "$OBSERVED_SHA" ]]; then
-  die "tag $CHROMIUM_TAG not found in fetched tree"
-fi
-if [[ "$OBSERVED_SHA" != "$CHROMIUM_SHA" ]]; then
-  die "pin mismatch: tag $CHROMIUM_TAG resolves to $OBSERVED_SHA, expected $CHROMIUM_SHA (see PINNED_REVISIONS.md)"
+if (( DRY_RUN )); then
+  log "+ verify tag $CHROMIUM_TAG resolves to ${CHROMIUM_SHA:0:12} (tools/host/verify_pin.sh)"
+else
+  bash "$REPO_ROOT/tools/host/verify_pin.sh" "$SRC" "$CHROMIUM_TAG" "$CHROMIUM_SHA" \
+    || die "pin verification failed (step 5)"
 fi
 run git -C "$SRC" -c advice.detachedHead=false checkout "$CHROMIUM_SHA"
+
+if [[ "${BLACKBOX_STOP_AFTER_SHA_VERIFY:-0}" == "1" ]]; then
+  # Phase B steps 1-5 run: stop exactly where the directive's step 5 ends
+  # (after the pinned checkout is SHA-verified), before dependency sync
+  # (step 6). Evidence is written by the caller's orchestrator too, but the
+  # authoritative per-step records land here when an evidence dir is given.
+  # Dry-run NEVER writes evidence: a rehearsal must not look like a result.
+  if [[ -n "${BLACKBOX_EVIDENCE_DIR:-}" && ! "$DRY_RUN" ]]; then
+    E="$BLACKBOX_EVIDENCE_DIR"
+    mkdir -p "$E"
+    NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    printf '{\n  "step": 3,\n  "name": "bootstrap depot_tools",\n  "status": "pass",\n  "depot_tools_commit": "%s",\n  "utc": "%s"\n}\n' \
+      "$(git -C "$DEPOT" rev-parse HEAD)" "$NOW" > "$E/step3.json"
+    printf '{\n  "step": 4,\n  "name": "fetch pinned revision",\n  "status": "pass",\n  "tag": "%s",\n  "utc": "%s"\n}\n' \
+      "$CHROMIUM_TAG" "$NOW" > "$E/step4.json"
+    printf '{\n  "step": 5,\n  "name": "verify pin SHA",\n  "status": "pass",\n  "tag": "%s",\n  "expected_sha": "%s",\n  "observed_sha": "%s",\n  "utc": "%s"\n}\n' \
+      "$CHROMIUM_TAG" "$CHROMIUM_SHA" \
+      "$(git -C "$SRC" rev-parse HEAD)" "$NOW" > "$E/step5.json"
+  fi
+  log "STEPS 1-5 COMPLETE: pinned checkout verified at ${CHROMIUM_SHA:0:12}"
+  log "next: step 6 (gclient sync) — run bootstrap.sh without BLACKBOX_STOP_AFTER_SHA_VERIFY"
+  exit 0
+fi
+
 run gclient sync -D --with_branch_heads --jobs 16
 
 # ---- 5. Apply the product layer (manifest-driven, reviewable) ---------------

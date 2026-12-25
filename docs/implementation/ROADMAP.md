@@ -24,13 +24,20 @@ when build infrastructure becomes available — see the honest blocker note in
 
 ## Milestone 1 — Real browser shell (target: +3–6 weeks after a build host exists)
 
-> **Status (2026-12-25, M1 directive execution):** the milestone's
+> **Status (2026-12-25, M1 directive execution, wave 3):** the milestone's
 > host-independent work is complete and verified — the theme system (9 themes
 > × 3 glass levels, WCAG machine-gated), motion system, omnibox navigation
-> policy, tab lifecycle controller, Net Accelerator (C++ + Rust, 10 tests),
-> build-host strategy with exact costs (awaiting approval, nothing purchased),
-> and the M1 report ([MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md)). Tasks
-> 1.1–1.9 below remain open and are gated on exactly one thing: the approved
+> policy, tab lifecycle controller, Net Accelerator (C++ + Rust, 37 tests),
+> the browser-shell views layer (window-control policy, toolbar layout solver
+> with the visual-hierarchy contract, app-menu model, bookmark store, settings
+> store — 90 C++ cases green), the steps 1–5 orchestrator with a standalone
+> self-tested pin verifier ([STEPS_1_5_PLAYBOOK.md](STEPS_1_5_PLAYBOOK.md)),
+> the generated visual-spec preview ([design/preview/index.html](../design/preview/index.html)),
+> the build-host strategy with exact costs (awaiting approval, nothing
+> purchased), and the M1 report ([MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md)).
+> Weighted completion: **34.9% of M1, 60.9% of the first-launchable-browser
+> scope** — arithmetic in [PROGRESS_REPORT.md](PROGRESS_REPORT.md). Tasks
+> 1.1–1.9 remain open and are gated on exactly one thing: the approved
 > build host (§1.1). Task 1.10 is delivered.
 
 Acceptance: a launchable desktop binary on ONE platform first (Linux), then the

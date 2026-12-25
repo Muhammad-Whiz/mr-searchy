@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blackbox — Visual Spec Preview (not a browser)</title>
+<style>
+  :root { font-family: system-ui, 'Segoe UI', sans-serif; }
+  body { margin: 0; background: #101216; color: #e8eaed; }
+  header { padding: 28px 36px 10px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .notice { background: #2a2410; border: 1px solid #6b5b1e; color: #f2e2a0;
+    padding: 10px 14px; border-radius: 10px; font-size: 13.5px; max-width: 1100px; }
+  .controls { padding: 14px 36px; display: flex; gap: 10px; flex-wrap: wrap; }
+  select, button { background: #1c2026; color: #e8eaed; border: 1px solid #343a44;
+    border-radius: 9px; padding: 8px 12px; font-size: 13px; }
+  .stage { padding: 6px 36px 40px; }
+  .shell { width: 100%; max-width: 1280px; border-radius: 12px; box-shadow: 0 18px 60px rgba(0,0,0,.5); }
+  section { padding: 0 36px 26px; max-width: 1280px; }
+  h2 { font-size: 16px; color: #aab2bd; margin: 28px 0 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid #2a3038; padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { color: #aab2bd; font-weight: 600; background: #16191d; }
+  td code { color: #9ecbff; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { background: #1c2026; border: 1px solid #343a44; border-radius: 999px;
+    padding: 6px 12px; font-size: 12.5px; color: #cfd6de; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Blackbox — Visual Spec Preview</h1>
+  <div class="notice"><b>DESIGN PREVIEW — VISUAL SPEC ONLY.</b> This page is generated
+  directly from the product's theme-engine presets (blackbox_theme_engine.cc) and motion
+  tokens (blackbox_motion.cc) by tools/assets/generate_ui_preview.py. It shows the intended
+  visual hierarchy of the browser shell; it is <b>not a functional browser</b> and
+  performs no navigation. The real shell ships from the approved build host
+  (docs/implementation/STEPS_1_5_PLAYBOOK.md).</div>
+</header>
+<div class="controls">
+  <label>Theme: <select id="theme"></select></label>
+  <label>Glass: <select id="level">
+    <option value="opaque">Opaque</option>
+    <option value="subtle" selected>Subtle Glass</option>
+    <option value="clear">Clear Glass</option>
+  </select></label>
+  <span class="chip" id="contrast-chip"></span>
+</div>
+<div class="stage" id="stage"></div>
+<section>
+  <h2>Visual hierarchy contract (asserted by unit tests, not by eye)</h2>
+  <table><thead><tr><th>Element</th><th>Contract (unit-tested)</th><th>Source</th></tr></thead><tbody><tr><td><b>Tier 1 — omnibox</b></td><td>&ge; 40% inner width &ge; 960px window; 280px hard minimum; 36px tall, 16px radius</td><td><code>blackbox_toolbar_layout.h</code></td></tr><tr><td><b>Tier 2 — navigation</b></td><td>Back / forward / reload: fixed 40&times;40px, never scaled with window width</td><td><code>blackbox_toolbar_layout.cc</code></td></tr><tr><td><b>Tier 3 — tertiary</b></td><td>Star / downloads / menu: 36&times;36px; collapse order star &rarr; nav trio; menu never hides</td><td><code>blackbox_toolbar_layout.cc</code></td></tr><tr><td><b>Window controls</b></td><td>36&times;36px hit targets (quietest tier), 14px glyphs; radius follows glass level</td><td><code>blackbox_window_controls.cc</code></td></tr><tr><td><b>Spacing scale</b></td><td>4 / 8 / 12 / 16 / 24 px only — any other gap fails the unit tests</td><td><code>kSpacingScale</code></td></tr><tr><td><b>Focus order</b></td><td>Omnibox first, then back, forward, reload, tertiary left&rarr;right</td><td><code>ToolbarFocusOrder()</code></td></tr><tr><td><b>Glass degradation</b></td><td>No compositor &rarr; Opaque; text contrast stays AA on every level (machine-gated)</td><td><code>blackbox_theme_engine.cc</code></td></tr><tr><td><b>Motion budget</b></td><td>Every interactive token &le; 250ms; prefers-reduced-motion collapses to instant cuts</td><td><code>blackbox_motion.cc</code></td></tr></tbody></table>
+  <h2>Motion tokens (real values from blackbox_motion.cc)</h2>
+  <table><thead><tr><th>Token</th><th>Duration</th><th>Class</th></tr></thead>
+  <tbody><tr><td><code>kInstant</code></td><td>0 ms</td><td>interactive</td></tr><tr><td><code>kFast</code></td><td>120 ms</td><td>interactive</td></tr><tr><td><code>kTabRipple</code></td><td>160 ms</td><td>interactive</td></tr><tr><td><code>kStandard</code></td><td>180 ms</td><td>interactive</td></tr><tr><td><code>kThemeTransition</code></td><td>180 ms</td><td>interactive</td></tr><tr><td><code>kPanelReveal</code></td><td>220 ms</td><td>interactive</td></tr><tr><td><code>kEmphasized</code></td><td>240 ms</td><td>interactive</td></tr><tr><td><code>kLoadingPulse</code></td><td>900 ms</td><td>status</td></tr></tbody></table>
+  <h2>Palette tokens of the selected theme</h2>
+  <div class="chips" id="palette"></div>
+</section>
+<script>
+const THEMES = [{"id": "GraphiteGlass", "name": "Graphite Glass", "colors": {"background": "12151D", "surface": "1B1F27", "surface_elevated": "232935", "text_primary": "F2F4F8", "text_secondary": "A7AEBB", "accent": "3D7FFF", "accent_secondary": "8B5CFF", "success": "2EC48A", "warning": "FFB454", "danger": "FF5D5D", "tab_active_background": "2A3040", "divider": "2C3140"}},{"id": "Daylight", "name": "Daylight", "colors": {"background": "F7F8FA", "surface": "FFFFFF", "surface_elevated": "F0F2F6", "text_primary": "202124", "text_secondary": "5F6368", "accent": "2B5FD9", "accent_secondary": "6B3FE4", "success": "189B6C", "warning": "B26A00", "danger": "C5221F", "tab_active_background": "FFFFFF", "divider": "E1E4EA"}},{"id": "Midnight", "name": "Midnight", "colors": {"background": "0D0F12", "surface": "16181D", "surface_elevated": "1E2128", "text_primary": "ECEFF3", "text_secondary": "9AA2AE", "accent": "4C9AFF", "accent_secondary": "9A7BFF", "success": "2FC98E", "warning": "FFB454", "danger": "FF6B6B", "tab_active_background": "23262E", "divider": "262A33"}},{"id": "NordFrost", "name": "Nord Frost", "colors": {"background": "2E3440", "surface": "3B4252", "surface_elevated": "434C5E", "text_primary": "ECEFF4", "text_secondary": "D8DEE9", "accent": "88C0D0", "accent_secondary": "81A1C1", "success": "A3BE8C", "warning": "EBCB8B", "danger": "BF616A", "tab_active_background": "4C566A", "divider": "4C566A"}},{"id": "SakuraBloom", "name": "Sakura Bloom", "colors": {"background": "FFF5F7", "surface": "FFFFFF", "surface_elevated": "FDECEF", "text_primary": "3D2B33", "text_secondary": "7A5866", "accent": "C2185B", "accent_secondary": "7B3F98", "success": "2E7D51", "warning": "9A6A00", "danger": "B3261E", "tab_active_background": "FFFFFF", "divider": "F3D5DD"}},{"id": "MatchaGarden", "name": "Matcha Garden", "colors": {"background": "F4F8F2", "surface": "FFFFFF", "surface_elevated": "E8F1E4", "text_primary": "24312A", "text_secondary": "5C6B60", "accent": "256B38", "accent_secondary": "1F6E6B", "success": "2E7D46", "warning": "8F6400", "danger": "B3261E", "tab_active_background": "FFFFFF", "divider": "D9E6D4"}},{"id": "AmberDusk", "name": "Amber Dusk", "colors": {"background": "1C1410", "surface": "261B14", "surface_elevated": "322419", "text_primary": "F7EFE6", "text_secondary": "C9B39D", "accent": "FF9F45", "accent_secondary": "FF6B8A", "success": "6FBF73", "warning": "FFD166", "danger": "FF6B6B", "tab_active_background": "3A2A1D", "divider": "3A2C1F"}},{"id": "OceanDeep", "name": "Ocean Deep", "colors": {"background": "0B1220", "surface": "101A2E", "surface_elevated": "16233C", "text_primary": "E6EEF9", "text_secondary": "8FA3BF", "accent": "2E9BFF", "accent_secondary": "4FD8C4", "success": "34C98F", "warning": "FFC864", "danger": "FF6B6B", "tab_active_background": "1A2A46", "divider": "1E2C48"}},{"id": "SolarFlare", "name": "Solar Flare", "colors": {"background": "FFF8F0", "surface": "FFFFFF", "surface_elevated": "FFF1E0", "text_primary": "2B2118", "text_secondary": "6E5D4D", "accent": "B34A00", "accent_secondary": "9333EA", "success": "2E7D46", "warning": "9A6A00", "danger": "B3261E", "tab_active_background": "FFFFFF", "divider": "F2E2D2"}}];
+const LEVELS = {"opaque": "Opaque", "subtle": "Subtle Glass", "clear": "Clear Glass"};
+function applyScrim(hex, level) {
+  const dark = (parseInt(hex.slice(0,2),16)+parseInt(hex.slice(2,4),16)+parseInt(hex.slice(4,6),16)) < 384;
+  const alpha = level==="opaque" ? 0 : (level==="subtle" ? (dark?90:64) : (dark?128:96));
+  if (!alpha) return hex;
+  const scrimHex = dark ? "000000" : "FFFFFF";
+  let out = "";
+  for (let i=0;i<6;i+=2) {
+    const s = parseInt(scrimHex.slice(i,i+2),16), d = parseInt(hex.slice(i,i+2),16);
+    out += Math.floor((s*alpha + d*(255-alpha))/255).toString(16).padStart(2,"0").toUpperCase();
+  }
+  return out;
+}
+function contrast(a, b) {
+  const lum = h => {
+    const c = [0,2,4].map(i => { const v = parseInt(h.slice(i,i+2),16)/255;
+      return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); });
+    return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+  };
+  const l1 = lum(a), l2 = lum(b);
+  return ((Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05)).toFixed(2);
+}
+function render() {
+  const t = THEMES.find(x => x.id === document.getElementById("theme").value);
+  const level = document.getElementById("level").value;
+  const c = t.colors;
+  const surface = applyScrim(c.surface, level);
+  const stage = document.getElementById("stage");
+  stage.innerHTML = `
+  <svg viewBox="0 0 1280 800" class="shell">
+    <rect width="1280" height="800" rx="12" fill="#${c.background}"/>
+    <rect x="0" y="0" width="1280" height="52" fill="#${surface}"/>
+    <rect x="0" y="51" width="1280" height="1" fill="#${c.divider}"/>
+    <rect x="1216" y="24" r="7" height="1" width="1" fill="none"/>
+    <circle cx="1216" cy="24" r="7" fill="none" stroke="#${c.text_secondary}" stroke-width="1.2"/>
+    <path d="M1213 24h6" stroke="#${c.text_secondary}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <circle cx="1238" cy="24" r="7" fill="none" stroke="#${c.text_secondary}" stroke-width="1.2"/>
+    <path d="M1235 27v-6h6v6z" stroke="#${c.text_secondary}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <circle cx="1260" cy="24" r="7" fill="none" stroke="#${c.text_secondary}" stroke-width="1.2"/>
+    <path d="M1257 21l6 6M1263 21l-6 6" stroke="#${c.text_secondary}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <rect x="8" y="10" width="220" height="34" rx="10" fill="#${c.tab_active_background}"/>
+    <rect x="8" y="44" width="220" height="2" rx="1" fill="#${c.accent}"/>
+    <circle cx="26" cy="27" r="6" fill="#${c.accent}"/>
+    <text x="42" y="32" fill="#${c.text_primary}" font-size="13" font-weight="600">Chromium docs — Build</text>
+    <path d="M216 24l4 4 4-4" stroke="#${c.text_secondary}" stroke-width="1.2" fill="none"/>
+    <circle cx="254" cy="27" r="6" fill="none" stroke="#${c.text_secondary}" stroke-width="1.2"/>
+    <text x="270" y="31" fill="#${c.text_secondary}" font-size="12">Performance plan</text>
+    <path d="M404 27h8M408 23l4 4-4 4" stroke="#${c.text_secondary}" stroke-width="1.1" fill="none"/>
+    <circle cx="446" cy="27" r="6" fill="none" stroke="#${c.text_secondary}" stroke-width="1.2"/>
+    <text x="462" y="31" fill="#${c.text_secondary}" font-size="12">Theme engine</text>
+    <path d="M542 27h8M546 23l4 4-4 4" stroke="#${c.text_secondary}" stroke-width="1.1" fill="none"/>
+    <rect x="570" y="16" width="28" height="24" rx="7" fill="none" stroke="#${c.text_secondary}" stroke-width="1.2"/>
+    <path d="M576 28h16M584 20v16" stroke="#${c.text_secondary}" stroke-width="1.2"/>
+    <rect x="0" y="52" width="1280" height="48" fill="#${surface}"/>
+    <rect x="0" y="99" width="1280" height="1" fill="#${c.divider}"/>
+    <path d="M30 70l-8 6 8 6" stroke="#${c.text_primary}" stroke-width="1.6" fill="none"/>
+    <path d="M66 70l8 6-8 6" stroke="#${c.text_secondary}" stroke-width="1.6" fill="none"/>
+    <path d="M96 64a10 10 0 1 1-3 8" stroke="#${c.text_primary}" stroke-width="1.6" fill="none"/>
+    <path d="M93 62v6h6" stroke="#${c.text_primary}" stroke-width="1.4" fill="none"/>
+    <rect x="168" y="60" width="880" height="32" rx="16" fill="#${applyScrim(c.surface_elevated, level)}"/>
+    <rect x="168" y="60" width="880" height="32" rx="16" fill="none" stroke="#${c.accent}" stroke-width="1"/>
+    <circle cx="190" cy="76" r="7" fill="none" stroke="#${c.text_secondary}" stroke-width="1.2"/>
+    <text x="208" y="81" fill="#${c.text_primary}" font-size="13">blackbox://settings/themes</text>
+    <rect x="1024" y="70" width="2" height="12" fill="#${c.accent}"/>
+    <circle cx="1052" cy="76" r="6" fill="none" stroke="#${c.text_secondary}" stroke-width="1.1"/>
+    <path d="M1076 80v-8l4-3 4 3v8z" stroke="#${c.text_secondary}" stroke-width="1.2" fill="none"/>
+    <path d="M1108 68v10m0 0a2.5 2.5 0 1 1-.1 0" stroke="#${c.text_secondary}" stroke-width="1.3" fill="none"/>
+    <path d="M1136 82h12m-2-2 2 2-2 2" stroke="#${c.text_secondary}" stroke-width="1.3" fill="none"/>
+    <rect x="0" y="100" width="1280" height="700" fill="#${c.background}"/>
+    <rect x="72" y="168" width="220" height="34" rx="17" fill="#${applyScrim(c.surface_elevated, level)}"/>
+    <text x="92" y="190" fill="#${c.text_primary}" font-size="14" font-weight="600">Getting started</text>
+    <text x="72" y="248" fill="#${c.text_primary}" font-size="34" font-weight="700">Blackbox</text>
+    <text x="72" y="284" fill="#${c.text_secondary}" font-size="16">Real Chromium engine. Graphite Glass UI. Nine themes.</text>
+    <rect x="72" y="316" width="460" height="1" fill="#${c.divider}"/>
+    <text x="72" y="352" fill="#${c.text_primary}" font-size="14" font-weight="600">Type a URL or search — this shell ships when the build host lands.</text>
+    <rect x="72" y="376" width="380" height="40" rx="12" fill="#${applyScrim(c.surface_elevated, level)}"/>
+    <text x="92" y="401" fill="#${c.text_secondary}" font-size="13">example.com → https://example.com (omnibox policy, unit-tested)</text>
+  </svg>`;
+  const eff = level==="opaque" ? c.surface : surface;
+  const ratio = contrast(c.text_primary, eff);
+  document.getElementById("contrast-chip").textContent =
+    `text vs surface @ ${t.name} / ${LEVELS[level]}: ${ratio}:1 (AA needs 4.50)`;
+  const pal = document.getElementById("palette");
+  pal.innerHTML = Object.entries(c).map(([k, v]) =>
+    `<span class="chip"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#${v};vertical-align:-1px;margin-right:6px"></span>${k} #${v}</span>`).join("");
+}
+const sel = document.getElementById("theme");
+THEMES.forEach(t => { const o = document.createElement("option"); o.value = t.id; o.textContent = t.name; sel.appendChild(o); });
+sel.value = "GraphiteGlass";
+document.getElementById("level").addEventListener("change", render);
+sel.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>

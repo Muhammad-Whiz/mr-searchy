@@ -205,6 +205,14 @@ class FatalRecorder {
   else ::blackbox_shim::ExpectRecorder(__FILE__, __LINE__, "EXPECT_GT",           \
                                  #a " > " #b)(a, b) = ::blackbox_shim::StreamMsg()
 
+#define EXPECT_NEAR(a, b, eps)                                              \
+  BLACKBOX_SHIM_STATEMENT_                                                        \
+  if (((a) > (b) ? (a) - (b) : (b) - (a)) <= (eps)) ;                        \
+  else ::blackbox_shim::ExpectRecorder(__FILE__, __LINE__, "EXPECT_NEAR",          \
+                                 #a " ~= " #b)(a, b) = ::blackbox_shim::StreamMsg()
+
+#define EXPECT_DOUBLE_EQ(a, b) EXPECT_NEAR(a, b, 1e-9)
+
 #define EXPECT_LE(a, b)                                                     \
   BLACKBOX_SHIM_STATEMENT_                                                        \
   if ((a) <= (b)) ;                                                         \

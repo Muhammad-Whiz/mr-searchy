@@ -1,0 +1,7 @@
+{
+  "step": 1,
+  "name": "provision",
+  "status": "pass",
+  "utc": "2026-12-25T10:00:02Z",
+  "mode": "provision_build_host.sh"
+}

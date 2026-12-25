@@ -62,6 +62,27 @@ sync:
     dest: chrome/browser/blackbox/browser/blackbox_omnibox_resolver.h
   - source: chromium_integration/blackbox/browser/blackbox_omnibox_resolver.cc
     dest: chrome/browser/blackbox/browser/blackbox_omnibox_resolver.cc
+  # --- Milestone 1 wave 3: browser window views layer ----------------------
+  - source: chromium_integration/blackbox/ui/blackbox_window_controls.h
+    dest: chrome/browser/blackbox/ui/blackbox_window_controls.h
+  - source: chromium_integration/blackbox/ui/blackbox_window_controls.cc
+    dest: chrome/browser/blackbox/ui/blackbox_window_controls.cc
+  - source: chromium_integration/blackbox/ui/blackbox_toolbar_layout.h
+    dest: chrome/browser/blackbox/ui/blackbox_toolbar_layout.h
+  - source: chromium_integration/blackbox/ui/blackbox_toolbar_layout.cc
+    dest: chrome/browser/blackbox/ui/blackbox_toolbar_layout.cc
+  - source: chromium_integration/blackbox/ui/blackbox_menu_model.h
+    dest: chrome/browser/blackbox/ui/blackbox_menu_model.h
+  - source: chromium_integration/blackbox/ui/blackbox_menu_model.cc
+    dest: chrome/browser/blackbox/ui/blackbox_menu_model.cc
+  - source: chromium_integration/blackbox/browser/blackbox_bookmark_store.h
+    dest: chrome/browser/blackbox/browser/blackbox_bookmark_store.h
+  - source: chromium_integration/blackbox/browser/blackbox_bookmark_store.cc
+    dest: chrome/browser/blackbox/browser/blackbox_bookmark_store.cc
+  - source: chromium_integration/blackbox/browser/blackbox_settings_store.h
+    dest: chrome/browser/blackbox/browser/blackbox_settings_store.h
+  - source: chromium_integration/blackbox/browser/blackbox_settings_store.cc
+    dest: chrome/browser/blackbox/browser/blackbox_settings_store.cc
   # --- Milestone 1: unit tests (testonly; linked by unit_tests on the
   # --- build host, never into the product binary) --------------------------
   - source: chromium_integration/blackbox/ui/blackbox_theme_engine_unittest.cc
@@ -74,3 +95,13 @@ sync:
     dest: chrome/browser/blackbox/browser/blackbox_net_accelerator_unittest.cc
   - source: chromium_integration/blackbox/browser/blackbox_omnibox_resolver_unittest.cc
     dest: chrome/browser/blackbox/browser/blackbox_omnibox_resolver_unittest.cc
+  - source: chromium_integration/blackbox/ui/blackbox_window_controls_unittest.cc
+    dest: chrome/browser/blackbox/ui/blackbox_window_controls_unittest.cc
+  - source: chromium_integration/blackbox/ui/blackbox_toolbar_layout_unittest.cc
+    dest: chrome/browser/blackbox/ui/blackbox_toolbar_layout_unittest.cc
+  - source: chromium_integration/blackbox/ui/blackbox_menu_model_unittest.cc
+    dest: chrome/browser/blackbox/ui/blackbox_menu_model_unittest.cc
+  - source: chromium_integration/blackbox/browser/blackbox_bookmark_store_unittest.cc
+    dest: chrome/browser/blackbox/browser/blackbox_bookmark_store_unittest.cc
+  - source: chromium_integration/blackbox/browser/blackbox_settings_store_unittest.cc
+    dest: chrome/browser/blackbox/browser/blackbox_settings_store_unittest.cc

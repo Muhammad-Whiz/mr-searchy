@@ -33,6 +33,14 @@ for f in build/*.sh tools/verify/*.sh tools/host/*.sh; do
   if bash -n "$f" 2>/dev/null; then ok "bash -n $f"; else bad "bash -n $f"; SH_FAIL=1; fi
 done
 
+# 1b. pin-verifier behavior (steps 1-5 orchestrator self-test) ----------------
+head "pin verifier self-test (steps 1-5)"
+if bash tools/host/run_steps_1_5.sh --self-test > /dev/null 2>&1; then
+  ok "verify_pin strict both directions"
+else
+  bad "pin verifier self-test"
+fi
+
 # 2. python syntax ------------------------------------------------------------
 head "python syntax"
 if python3 -m compileall -q tools build 2>/dev/null; then ok "compileall tools build"; else bad "compileall tools build"; fi
@@ -99,6 +107,14 @@ if python3 tools/assets/generate_theme_showcase.py --check; then
   ok "theme showcase in sync"
 else
   bad "theme showcase in sync"
+fi
+
+# 10. ui preview sync (design/preview must match engine presets) --------------
+head "ui preview (generated vs engine presets)"
+if python3 tools/assets/generate_ui_preview.py --check; then
+  ok "ui preview in sync"
+else
+  bad "ui preview in sync"
 fi
 
 printf '\n'

@@ -34,11 +34,16 @@ TREE="$STAGE/tree"
 echo "== portable C++ core-logic tests (g++ -std=c++20, shim: gtest/GURL/base subsets) =="
 
 CASES=(
+  "browser/blackbox_bookmark_store"
   "browser/blackbox_omnibox_resolver"
   "browser/blackbox_net_accelerator"
+  "browser/blackbox_settings_store"
   "browser/blackbox_tab_lifecycle"
-  "ui/blackbox_theme_engine"
+  "ui/blackbox_menu_model"
   "ui/blackbox_motion"
+  "ui/blackbox_theme_engine"
+  "ui/blackbox_toolbar_layout"
+  "ui/blackbox_window_controls"
 )
 
 for case in "${CASES[@]}"; do
