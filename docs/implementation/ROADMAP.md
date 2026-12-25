@@ -24,6 +24,15 @@ when build infrastructure becomes available — see the honest blocker note in
 
 ## Milestone 1 — Real browser shell (target: +3–6 weeks after a build host exists)
 
+> **Status (2026-12-25, M1 directive execution):** the milestone's
+> host-independent work is complete and verified — the theme system (9 themes
+> × 3 glass levels, WCAG machine-gated), motion system, omnibox navigation
+> policy, tab lifecycle controller, Net Accelerator (C++ + Rust, 10 tests),
+> build-host strategy with exact costs (awaiting approval, nothing purchased),
+> and the M1 report ([MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md)). Tasks
+> 1.1–1.9 below remain open and are gated on exactly one thing: the approved
+> build host (§1.1). Task 1.10 is delivered.
+
 Acceptance: a launchable desktop binary on ONE platform first (Linux), then the
 other two; every visible control performs its real function.
 
