@@ -20,6 +20,17 @@ BASE_DECLARE_FEATURE(kWorkspaceServiceBridge);
 
 bool IsWorkspaceServiceBridgeEnabled();
 
+// Predictive preconnect/DNS prefetch ahead of navigation (omnibox-driven).
+// Disabled by default in M1: the net-layer binding (PreconnectManager) is
+// verified on the first real build before the flag ships enabled.
+BASE_DECLARE_FEATURE(kNetAccelerator);
+bool IsNetAcceleratorEnabled();
+
+// Tab lifecycle controller (sleep with hard protections). Disabled by default
+// in M1 for the same reason: execution path is verified on a real build first.
+BASE_DECLARE_FEATURE(kTabSleep);
+bool IsTabSleepEnabled();
+
 }  // namespace blackbox
 
 #endif  // CHROME_BROWSER_BLACKBOX_COMMON_BB_BLACKBOX_FEATURES_H_

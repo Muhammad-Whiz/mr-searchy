@@ -1,7 +1,7 @@
 # Blackbox product integration layer — GN build definition.
 # Synced to chrome/browser/blackbox/BUILD.gn by build/apply_patches.py.
 
-# Common product code: features, version, design tokens.
+# Common product code: features, version, design tokens (M0).
 source_set("blackbox_common") {
   sources = [
     "common/blackbox_features.cc",
@@ -16,7 +16,42 @@ source_set("blackbox_common") {
   ]
 }
 
-# Browser-side product code: browser client, startup metrics.
+# Theme engine + motion system (M1): the single color/motion resolution
+# point for all product UI. Pure logic; no chrome/ dependencies.
+source_set("blackbox_ui") {
+  sources = [
+    "ui/blackbox_motion.cc",
+    "ui/blackbox_motion.h",
+    "ui/blackbox_theme_engine.cc",
+    "ui/blackbox_theme_engine.h",
+  ]
+  deps = [
+    "//base",
+    "//third_party/skia",
+  ]
+}
+
+# Performance layer (M1): tab lifecycle decisions, omnibox navigation
+# resolution, net-accelerator scoring. Deliberately UI-free; the network
+# work is injected via BlackboxPreconnectExecutor so no //net dependency is
+# introduced here.
+source_set("blackbox_perf") {
+  sources = [
+    "browser/blackbox_net_accelerator.cc",
+    "browser/blackbox_net_accelerator.h",
+    "browser/blackbox_omnibox_resolver.cc",
+    "browser/blackbox_omnibox_resolver.h",
+    "browser/blackbox_tab_lifecycle.cc",
+    "browser/blackbox_tab_lifecycle.h",
+  ]
+  deps = [
+    ":blackbox_common",
+    "//base",
+    "//url",
+  ]
+}
+
+# Browser-side product code: browser client, startup metrics (M0).
 source_set("blackbox_browser") {
   sources = [
     "browser/blackbox_browser_client.cc",
@@ -32,11 +67,35 @@ source_set("blackbox_browser") {
   ]
 }
 
+# Unit tests for the M1 layer. Wired into chrome's unit_tests target by the
+# startup patch generation (make_patches.sh) on the build host; test-only,
+# never linked into the product binary.
+source_set("blackbox_unittests") {
+  testonly = true
+  sources = [
+    "browser/blackbox_net_accelerator_unittest.cc",
+    "browser/blackbox_omnibox_resolver_unittest.cc",
+    "browser/blackbox_tab_lifecycle_unittest.cc",
+    "ui/blackbox_motion_unittest.cc",
+    "ui/blackbox_theme_engine_unittest.cc",
+  ]
+  deps = [
+    ":blackbox_perf",
+    ":blackbox_ui",
+    "//base/test:test_support",
+    "//testing/gtest",
+    "//third_party/skia",
+    "//url",
+  ]
+}
+
 # Aggregate target referenced by the chrome build once the startup patch
 # (patches/0001-install-blackbox-browser-client.patch) is applied.
 group("blackbox") {
   public_deps = [
     ":blackbox_browser",
     ":blackbox_common",
+    ":blackbox_perf",
+    ":blackbox_ui",
   ]
 }

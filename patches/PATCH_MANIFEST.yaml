@@ -39,3 +39,38 @@ sync:
     dest: chrome/browser/blackbox/ui/blackbox_theme.h
   - source: chromium_integration/blackbox/ui/blackbox_theme.cc
     dest: chrome/browser/blackbox/ui/blackbox_theme.cc
+  # --- Milestone 1: theme engine + motion system ---------------------------
+  - source: chromium_integration/blackbox/ui/blackbox_theme_engine.h
+    dest: chrome/browser/blackbox/ui/blackbox_theme_engine.h
+  - source: chromium_integration/blackbox/ui/blackbox_theme_engine.cc
+    dest: chrome/browser/blackbox/ui/blackbox_theme_engine.cc
+  - source: chromium_integration/blackbox/ui/blackbox_motion.h
+    dest: chrome/browser/blackbox/ui/blackbox_motion.h
+  - source: chromium_integration/blackbox/ui/blackbox_motion.cc
+    dest: chrome/browser/blackbox/ui/blackbox_motion.cc
+  # --- Milestone 1: performance layer (tab lifecycle, net accelerator,
+  # --- omnibox navigation resolution) --------------------------------------
+  - source: chromium_integration/blackbox/browser/blackbox_tab_lifecycle.h
+    dest: chrome/browser/blackbox/browser/blackbox_tab_lifecycle.h
+  - source: chromium_integration/blackbox/browser/blackbox_tab_lifecycle.cc
+    dest: chrome/browser/blackbox/browser/blackbox_tab_lifecycle.cc
+  - source: chromium_integration/blackbox/browser/blackbox_net_accelerator.h
+    dest: chrome/browser/blackbox/browser/blackbox_net_accelerator.h
+  - source: chromium_integration/blackbox/browser/blackbox_net_accelerator.cc
+    dest: chrome/browser/blackbox/browser/blackbox_net_accelerator.cc
+  - source: chromium_integration/blackbox/browser/blackbox_omnibox_resolver.h
+    dest: chrome/browser/blackbox/browser/blackbox_omnibox_resolver.h
+  - source: chromium_integration/blackbox/browser/blackbox_omnibox_resolver.cc
+    dest: chrome/browser/blackbox/browser/blackbox_omnibox_resolver.cc
+  # --- Milestone 1: unit tests (testonly; linked by unit_tests on the
+  # --- build host, never into the product binary) --------------------------
+  - source: chromium_integration/blackbox/ui/blackbox_theme_engine_unittest.cc
+    dest: chrome/browser/blackbox/ui/blackbox_theme_engine_unittest.cc
+  - source: chromium_integration/blackbox/ui/blackbox_motion_unittest.cc
+    dest: chrome/browser/blackbox/ui/blackbox_motion_unittest.cc
+  - source: chromium_integration/blackbox/browser/blackbox_tab_lifecycle_unittest.cc
+    dest: chrome/browser/blackbox/browser/blackbox_tab_lifecycle_unittest.cc
+  - source: chromium_integration/blackbox/browser/blackbox_net_accelerator_unittest.cc
+    dest: chrome/browser/blackbox/browser/blackbox_net_accelerator_unittest.cc
+  - source: chromium_integration/blackbox/browser/blackbox_omnibox_resolver_unittest.cc
+    dest: chrome/browser/blackbox/browser/blackbox_omnibox_resolver_unittest.cc

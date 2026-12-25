@@ -17,4 +17,20 @@ bool IsWorkspaceServiceBridgeEnabled() {
   return base::FeatureList::IsEnabled(kWorkspaceServiceBridge);
 }
 
+BASE_FEATURE(kNetAccelerator,
+             "BlackboxNetAccelerator",
+             base::FEATURE_DISABLED_BY_DEFAULT);
+
+bool IsNetAcceleratorEnabled() {
+  return base::FeatureList::IsEnabled(kNetAccelerator);
+}
+
+BASE_FEATURE(kTabSleep,
+             "BlackboxTabSleep",
+             base::FEATURE_DISABLED_BY_DEFAULT);
+
+bool IsTabSleepEnabled() {
+  return base::FeatureList::IsEnabled(kTabSleep);
+}
+
 }  // namespace blackbox
