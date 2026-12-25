@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["blackbox-workspace-core", "blackbox-download-queue"]
+
+[workspace.package]
+edition = "2021"
+publish = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"

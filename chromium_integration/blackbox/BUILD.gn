@@ -1,0 +1,42 @@
+# Blackbox product integration layer — GN build definition.
+# Synced to chrome/browser/blackbox/BUILD.gn by build/apply_patches.py.
+
+# Common product code: features, version, design tokens.
+source_set("blackbox_common") {
+  sources = [
+    "common/blackbox_features.cc",
+    "common/blackbox_features.h",
+    "common/blackbox_version.h",
+    "ui/blackbox_theme.cc",
+    "ui/blackbox_theme.h",
+  ]
+  deps = [
+    "//base",
+    "//third_party/skia",
+  ]
+}
+
+# Browser-side product code: browser client, startup metrics.
+source_set("blackbox_browser") {
+  sources = [
+    "browser/blackbox_browser_client.cc",
+    "browser/blackbox_browser_client.h",
+    "browser/blackbox_startup_metrics.cc",
+    "browser/blackbox_startup_metrics.h",
+  ]
+  deps = [
+    ":blackbox_common",
+    "//base",
+    "//chrome/browser",
+    "//content/public/browser",
+  ]
+}
+
+# Aggregate target referenced by the chrome build once the startup patch
+# (patches/0001-install-blackbox-browser-client.patch) is applied.
+group("blackbox") {
+  public_deps = [
+    ":blackbox_browser",
+    ":blackbox_common",
+  ]
+}
