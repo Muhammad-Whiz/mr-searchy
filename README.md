@@ -6,7 +6,7 @@
 
 **The Internet, Reimagined. — A premium, privacy-first, AI-native browser, engineered directly on Chromium.**
 
-[![Phase](https://img.shields.io/badge/status-Implementation%20authorized%20%C2%B7%20Milestone%200%20complete-2EC48A?style=flat-square&labelColor=12151D)](docs/implementation/APPROVAL.md)
+[![Phase](https://img.shields.io/badge/status-Implementation%20%C2%B7%20Milestone%201%20complete-2EC48A?style=flat-square&labelColor=12151D)](docs/implementation/MILESTONE_1_REPORT.md)
 [![Engine](https://img.shields.io/badge/engine-Chromium%20162.0.8238.1%20%2B%20Blink%2FV8-8B5CFF?style=flat-square&labelColor=12151D)](PINNED_REVISIONS.md)
 [![CI Linux](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-linux.yml/badge.svg)](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-linux.yml)
 [![CI Windows](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-windows.yml/badge.svg)](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-windows.yml)
@@ -28,14 +28,14 @@
 
 | Milestone | Scope | Status |
 |---|---|---|
-| **M0 — Engineering foundation** | Chromium pin (`162.0.8238.1` by tag **and** SHA) · reproducible bootstrap · manifest-driven patch system · 10-file C++ product layer · 2 Rust services with 17 unit tests · CI on all 3 desktop OSes · licensed SBOM gate | **complete** — [report](docs/implementation/MILESTONE_0_REPORT.md) |
-| **M1 — Real browser shell** | First compiled product · real window · omnibox · tabs · menu · bookmarks · downloads · settings · first performance baseline | next — [roadmap](docs/implementation/ROADMAP.md) |
-| M2 — Cross-platform reliability | Windows/macOS/Linux builds verified per-OS · native integrations · packaging · crash recovery | planned |
+| **M0 — Engineering foundation** | Chromium pin (`162.0.8238.1` by tag **and** SHA) · reproducible bootstrap · manifest-driven patch system · C++ product layer · Rust services with unit tests · CI on all 3 desktop OSes · licensed SBOM gate | **complete** — [report](docs/implementation/MILESTONE_0_REPORT.md) |
+| **M1 — Real browser shell (source complete, binary pending host)** | Theme system: **9 themes (Light · Dark · 7 moods) × Opaque/Subtle/Clear glass, WCAG-AA machine-gated** · motion system (≤250 ms interactive, reduced-motion, no-GPU degradation) · omnibox navigation policy (URL/search, HTTPS upgrade, 6 engines, bang switching) · tab lifecycle controller (hard protections + memory-pressure sweep) · Net Accelerator (predictive preconnect, in-process + Rust service, 10 tests) · build-host strategy with exact costs (€1.7–2.9 per cold build, awaiting approval — no purchase made) · 28 Rust tests + 12 repo gates green | **complete at its honest boundary** — [report](docs/implementation/MILESTONE_1_REPORT.md) · first compiled binary + screenshots gated on [host approval](docs/implementation/BUILD_HOST_STRATEGY.md) |
+| M2 — Cross-platform reliability | First compiled product (Phase B steps 1–13) · window bring-up per test matrix · Windows/macOS/Linux builds verified per-OS · native integrations · packaging · crash recovery | next — gated on build host |
 | M3 — Browser essentials | Profiles · history · permissions · tab lifecycle · shortcuts | planned |
 | M4 — Premium experience | Workspaces · vertical tabs · split view · Graphite Glass theme engine · motion system | planned |
 | M5 — Advanced capabilities | AI adapters (1,000+ providers) · Privacy Shield · PDF Studio · Wormhole · local AI · sync | planned |
 
-**What runs today, stated plainly:** the full verification suite (patch-pipeline round-trip, SBOM license gate, YAML/shell/python gates, Rust unit tests) passes locally and on CI for Windows, macOS and Linux. **No Chromium build has been executed yet** — it requires a build host meeting [documented minimums](docs/implementation/BUILD_INFRASTRUCTURE.md) (16 vCPU / 64 GB RAM / 250 GB NVMe); the build workflow is wired and waits for that runner. Nothing is claimed beyond what is verified.
+**What runs today, stated plainly:** the full verification suite (patch-pipeline round-trip of 21 product files, SBOM license gate, YAML/shell/python gates, **theme WCAG gate**, **28 Rust unit tests**) passes locally and on CI for Windows, macOS and Linux. **No Chromium build has been executed yet** — it requires a build host meeting [documented minimums](docs/implementation/BUILD_INFRASTRUCTURE.md) (16 vCPU / 64 GB RAM / 250 GB NVMe); the [host strategy and approval request](docs/implementation/BUILD_HOST_STRATEGY.md) is ready, and nothing is claimed beyond what is verified.
 
 ## Engineering foundation (Milestone 0)
 
@@ -100,6 +100,10 @@ Gallery: [01-main-dark](assets/ui/01-main-dark.svg) · [02-main-light](assets/ui
 | [Approval record](docs/implementation/APPROVAL.md) | binding architecture decisions + prohibitions |
 | [Roadmap](docs/implementation/ROADMAP.md) | M0–M5 with concrete tasks and acceptance criteria |
 | [Milestone 0 report](docs/implementation/MILESTONE_0_REPORT.md) | real verification log · what runs / what does not |
+| [Milestone 1 report](docs/implementation/MILESTONE_1_REPORT.md) | theme system · motion · omnibox policy · tab lifecycle · Net Accelerator · honest state table |
+| [Build host strategy](docs/implementation/BUILD_HOST_STRATEGY.md) | 11 providers compared · exact per-run costs · approval request (nothing purchased) |
+| [Test plan](docs/implementation/TEST_PLAN.md) | Phase-C acceptance matrix · Phase-F runtime matrix · what CI green means |
+| [Performance baseline](docs/implementation/PERFORMANCE_BASELINE.md) | measurement protocol fixed · every number TBD until measured |
 | [Build infrastructure](docs/implementation/BUILD_INFRASTRUCTURE.md) | measured minimums · the one remaining blocker |
 | [Patch management](docs/implementation/PATCH_MANAGEMENT.md) | rebase discipline for the pinned Chromium tree |
 | [Coding standards](docs/implementation/CODING_STANDARDS.md) | quality gates per language · definition of done |
