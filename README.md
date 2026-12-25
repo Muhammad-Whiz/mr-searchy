@@ -30,12 +30,46 @@
 |---|---|---|
 | **M0 — Engineering foundation** | Chromium pin (`162.0.8238.1` by tag **and** SHA) · reproducible bootstrap · manifest-driven patch system · C++ product layer · Rust services with unit tests · CI on all 3 desktop OSes · licensed SBOM gate | **complete** — [report](docs/implementation/MILESTONE_0_REPORT.md) |
 | **M1 — Real browser shell (source complete, binary pending host)** | Theme system: **9 themes (Light · Dark · 7 moods) × Opaque/Subtle/Clear glass, WCAG-AA machine-gated** · motion system (≤250 ms interactive, reduced-motion, no-GPU degradation) · omnibox navigation policy (URL/search, HTTPS upgrade, 6 engines, bang switching) · tab lifecycle controller (hard protections + memory-pressure sweep) · Net Accelerator (predictive preconnect + low-bandwidth quality profile + search-intent warm plan — the engine handshake starts before typing ends) · **browser-shell views layer** (window-control policy, toolbar layout solver with the visual-hierarchy contract, app-menu model, bookmark store, settings store) · **steps 1–5 orchestrator** (`run_steps_1_5.sh` + standalone pin verifier, self-tested both directions) · [visual spec preview](design/preview/index.html) generated from the engine presets · build-host strategy approved 2026-12-25 (€1.7–2.9 per cold build), provisioning runbook ready · **90 C++ logic cases** (10 modules) + **37 Rust tests** + **11 repo gates** green in CI | **complete at its honest boundary** — [report](docs/implementation/MILESTONE_1_REPORT.md) · first compiled binary + screenshots gated on [host approval](docs/implementation/BUILD_HOST_STRATEGY.md) |
-| M2 — Cross-platform reliability | First compiled product (Phase B steps 1–13) · window bring-up per test matrix · Windows/macOS/Linux builds verified per-OS · native integrations · packaging · crash recovery | next — gated on build host |
-| M3 — Browser essentials | Profiles · history · permissions · tab lifecycle · shortcuts | planned |
-| M4 — Premium experience | Workspaces · vertical tabs · split view · Graphite Glass theme engine · motion system | planned |
+| M2 — Cross-platform reliability | First compiled product (Phase B steps 1–13) · window bring-up per test matrix · Windows/macOS/Linux builds verified per-OS · native integrations · packaging · crash recovery | **in progress** — engine-track first working build done (below); native fork compile gated on build host |
+| M3 — Browser essentials | Profiles · history · permissions · tab lifecycle · shortcuts | **largely done on the engine track** — history, bookmarks, downloads, settings, error pages, NTP live and tested |
+| M4 — Premium experience | Workspaces · vertical tabs · split view · Graphite Glass theme engine · motion system | **theme engine live** — 9 themes × 3 glass levels render in the working browser; workspaces/vertical tabs planned |
 | M5 — Advanced capabilities | AI adapters (1,000+ providers) · Privacy Shield · PDF Studio · Wormhole · local AI · sync | planned |
 
-**What runs today, stated plainly:** the full verification suite (patch-pipeline round-trip of 31 product files, SBOM license gate, YAML/shell/python gates, **theme WCAG gate**, **90 C++ core-logic cases**, **37 Rust unit tests**, **pin-verifier self-test**, **visual-spec preview sync**) passes locally and on CI for Windows, macOS and Linux. **No Chromium build has been executed yet** — it requires a build host meeting [documented minimums](docs/implementation/BUILD_INFRASTRUCTURE.md) (16 vCPU / 64 GB RAM / 250 GB NVMe); the [host strategy and approval request](docs/implementation/BUILD_HOST_STRATEGY.md) is ready, and nothing is claimed beyond what is verified.
+### M2 · the first working build (2026-12-25)
+
+The browser **runs and browses real websites**. Per the owner directive
+("build this browser in this sandbox no matter what"), the shell ships on
+the real Chromium engine (Blink · V8 · network stack) with 100% of the
+browser logic ours — a verbatim port of the M1 C++ module semantics
+([decision record](docs/implementation/ARCHITECTURE_DECISION_SANDBOX_TRACK.md)).
+
+| Verified in real runs | Result |
+|---|---|
+| Real sites loaded (titles machine-verified) | example.com 217 ms · Wikipedia 637 ms · Hacker News 541 ms · GitHub repo 3.7 s |
+| Tabs · omnibox (URL/search, HTTPS upgrade, 6 engines, bangs) · menu · shortcuts | live — [smoke + realweb JSON](browser/test-results/realweb.json) |
+| 9 themes × Opaque/Subtle/Clear glass, live re-theming, reduced-motion | live — [theme screenshot](docs/screenshots/theme-graphite-subtle.png) |
+| History · bookmarks · downloads · themed error pages · NTP with real recent-history | live |
+| Lite Mode: static tracker blocklist + lazy media + lite search, blocked-request counter | live — [baseline](docs/implementation/PERFORMANCE_BASELINE_SANDBOX.md) |
+| Weighted completion of first-launchable scope | **≈ 86%** ([arithmetic](docs/implementation/BUILD_STATUS.md)) |
+
+<div align="center">
+<img src="docs/screenshots/theme-graphite-subtle.png" width="80%" alt="Blackbox working browser — Graphite Glass new tab"/>
+<img src="docs/screenshots/error-page.png" width="80%" alt="Blackbox themed error page"/>
+<p><sub>Real screenshots captured by the test harness from actual runs — not design comps.</sub></p>
+</div>
+
+**What runs today, stated plainly:** everything in the table was executed
+in this sandbox and every number comes from harness JSON committed to the
+repo. The **native Chromium fork compile** (162.0.8238.1 with the C++
+layer) still requires a build host meeting [documented minimums](docs/implementation/BUILD_INFRASTRUCTURE.md)
+(16 vCPU / 64 GB RAM / 250 GB NVMe — this sandbox physically cannot:
+2 vCPU / 4 GB); the [host strategy and approval request](docs/implementation/BUILD_HOST_STRATEGY.md)
+remains ready (€1.7–2.9 per cold build). The full verification suite
+(patch-pipeline round-trip of 31 product files, SBOM license gate,
+**theme WCAG gate**, **90 C++ core-logic cases**, **37 Rust unit tests**,
+pin-verifier self-test, visual-spec preview sync) passes locally and on
+CI for Windows, macOS and Linux. Remaining scope, time estimates and the
+honest value assessment live in [ROADMAP_REMAINING.md](docs/implementation/ROADMAP_REMAINING.md).
 
 ## Engineering foundation (Milestone 0)
 

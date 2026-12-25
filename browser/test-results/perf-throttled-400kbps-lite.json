@@ -1,0 +1,75 @@
+{
+  "name": "perf-throttled-400kbps-lite",
+  "startedAt": "2026-12-25T11:03:44.837Z",
+  "environment": {
+    "platform": "linux",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "node": "22.21.1"
+  },
+  "glassCap": "none",
+  "sites": [
+    {
+      "mode": "throttled-400kbps-lite",
+      "url": "https://example.com/",
+      "ok": true,
+      "totalMs": 180,
+      "title": "Example Domain",
+      "finalUrl": "https://example.com/",
+      "timings": {
+        "ttfbMs": 81,
+        "domContentLoadedMs": 158,
+        "loadEventMs": 166,
+        "requests": 2,
+        "transferBytes": 0
+      }
+    },
+    {
+      "mode": "throttled-400kbps-lite",
+      "url": "https://news.ycombinator.com/",
+      "ok": true,
+      "totalMs": 642,
+      "title": "Hacker News",
+      "finalUrl": "https://news.ycombinator.com/",
+      "timings": {
+        "ttfbMs": 581,
+        "domContentLoadedMs": 616,
+        "loadEventMs": 637,
+        "requests": 6,
+        "transferBytes": 5934
+      }
+    },
+    {
+      "mode": "throttled-400kbps-lite",
+      "url": "https://www.wikipedia.org/",
+      "ok": true,
+      "totalMs": 644,
+      "title": "Wikipedia",
+      "finalUrl": "https://www.wikipedia.org/",
+      "timings": {
+        "ttfbMs": 173,
+        "domContentLoadedMs": 566,
+        "loadEventMs": 640,
+        "requests": 11,
+        "transferBytes": 300
+      }
+    },
+    {
+      "mode": "throttled-400kbps-lite",
+      "url": "https://duckduckgo.com/?q=browser",
+      "ok": true,
+      "totalMs": 1644,
+      "title": "browser at DuckDuckGo",
+      "finalUrl": "https://duckduckgo.com/?q=browser",
+      "timings": {
+        "ttfbMs": 444,
+        "domContentLoadedMs": 796,
+        "loadEventMs": 1622,
+        "requests": 64,
+        "transferBytes": 233169
+      }
+    }
+  ],
+  "uiShots": [],
+  "failures": []
+}

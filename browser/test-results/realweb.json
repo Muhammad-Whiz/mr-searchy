@@ -1,0 +1,111 @@
+{
+  "name": "realweb",
+  "startedAt": "2026-12-25T11:08:34.639Z",
+  "environment": {
+    "platform": "linux",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "node": "22.21.1"
+  },
+  "glassCap": "none",
+  "sites": [
+    {
+      "mode": "default",
+      "url": "https://example.com/",
+      "ok": true,
+      "totalMs": 208,
+      "title": "Example Domain",
+      "finalUrl": "https://example.com/",
+      "timings": {
+        "ttfbMs": 147,
+        "domContentLoadedMs": 189,
+        "loadEventMs": 190,
+        "requests": 2,
+        "transferBytes": 0
+      },
+      "shot": "site-example.png"
+    },
+    {
+      "mode": "default",
+      "url": "https://www.wikipedia.org/",
+      "ok": true,
+      "totalMs": 667,
+      "title": "Wikipedia",
+      "finalUrl": "https://www.wikipedia.org/",
+      "timings": {
+        "ttfbMs": 149,
+        "domContentLoadedMs": 565,
+        "loadEventMs": 664,
+        "requests": 11,
+        "transferBytes": 300
+      },
+      "shot": "site-wikipedia.png"
+    },
+    {
+      "mode": "default",
+      "url": "https://news.ycombinator.com/",
+      "ok": true,
+      "totalMs": 556,
+      "title": "Hacker News",
+      "finalUrl": "https://news.ycombinator.com/",
+      "timings": {
+        "ttfbMs": 500,
+        "domContentLoadedMs": 534,
+        "loadEventMs": 541,
+        "requests": 6,
+        "transferBytes": 5937
+      },
+      "shot": "site-hackernews.png"
+    },
+    {
+      "mode": "default",
+      "url": "https://github.com/Muhammad-Whiz/blackbox",
+      "ok": true,
+      "totalMs": 3067,
+      "title": "GitHub - Muhammad-Whiz/blackbox: Blackbox - premium, privacy-first, AI-native browser. Phase 1: research, architecture & design proposal (pre-implementation). · GitHub",
+      "finalUrl": "https://github.com/Muhammad-Whiz/blackbox",
+      "timings": {
+        "ttfbMs": 677,
+        "domContentLoadedMs": 1153,
+        "loadEventMs": 3051,
+        "requests": 119,
+        "transferBytes": 61065
+      },
+      "shot": "site-github-repo.png"
+    },
+    {
+      "mode": "default",
+      "url": "https://duckduckgo.com/?q=mr+blackbox+browser",
+      "ok": false,
+      "error": "load timeout"
+    },
+    {
+      "mode": "default",
+      "url": "https://this-host-does-not-exist-blackbox.invalid/",
+      "ok": true,
+      "totalMs": 188,
+      "title": "Can't reach this site",
+      "finalUrl": "blackbox://error/?code=-105&desc=ERR_NAME_NOT_RESOLVED&u=https%3A%2F%2Fthis-host-does-not-exist-blackbox.invalid%2F",
+      "timings": {
+        "ttfbMs": 2,
+        "domContentLoadedMs": 86,
+        "loadEventMs": 86,
+        "requests": 1,
+        "transferBytes": 300
+      },
+      "shot": "error-page.png"
+    }
+  ],
+  "uiShots": [],
+  "failures": [
+    "default https://duckduckgo.com/?q=mr+blackbox+browser: load timeout"
+  ],
+  "netStats": [
+    {
+      "mode": "default",
+      "enabled": true,
+      "blocked": 0,
+      "byHost": {}
+    }
+  ]
+}
