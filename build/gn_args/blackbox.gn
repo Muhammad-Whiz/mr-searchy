@@ -1,0 +1,3 @@
+# Blackbox — GN args for the product build (out/Blackbox).
+# Kept on ONE logical line: bootstrap.sh passes the whole file as gn --args.
+is_debug=false target_cpu="x64" use_gio=true use_udev=true use_wayland=true use_x11=true enable_nacl=false proprietary_codecs=true ffmpeg_branding="Chrome" symbol_level=1 blink_symbol_level=0 v8_symbol_level=0 use_remoteexec=false treat_warnings_as_errors=true

@@ -1,0 +1,4 @@
+group("browser") {
+  # Fixture stub of the Chromium //chrome/browser target. Exists only so
+  # build/apply_patches.py has a realistic tree shape for its CI round-trip.
+}
