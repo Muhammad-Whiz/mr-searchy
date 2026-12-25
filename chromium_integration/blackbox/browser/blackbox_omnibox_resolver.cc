@@ -54,12 +54,13 @@ std::optional<BlackboxSearchEngine> BlackboxOmniboxBangEngine(const std::string&
   static const struct {
     const char* bang;
     BlackboxSearchEngine engine;
+    size_t bang_size;
   } kBangs[] = {
-      {"!d", BlackboxSearchEngine::kDuckDuckGo},
-      {"!b", BlackboxSearchEngine::kBrave},
-      {"!s", BlackboxSearchEngine::kStartpage},
-      {"!e", BlackboxSearchEngine::kEcosia},
-      {"!g", BlackboxSearchEngine::kGoogle},
+      {"!d", BlackboxSearchEngine::kDuckDuckGo, 2},
+      {"!b", BlackboxSearchEngine::kBrave, 2},
+      {"!s", BlackboxSearchEngine::kStartpage, 2},
+      {"!e", BlackboxSearchEngine::kEcosia, 2},
+      {"!g", BlackboxSearchEngine::kGoogle, 2},
   };
   const std::string trimmed = base::TrimWhitespaceASCII(
       input, base::TRIM_LEADING)
@@ -68,6 +69,13 @@ std::optional<BlackboxSearchEngine> BlackboxOmniboxBangEngine(const std::string&
   for (const auto& entry : kBangs) {
     if (base::StartsWith(trimmed, entry.bang,
                          base::CompareCase::INSENSITIVE_ASCII)) {
+      // Word boundary: a bang is "!", the letter, then end-of-input or
+      // whitespace. "!design ideas" is a QUERY for "!design ideas", not a
+      // "!d" bang for "esign ideas" (caught by the portable gate).
+      if (trimmed.length() > entry.bang_size &&
+          !base::IsAsciiWhitespace(trimmed[entry.bang_size])) {
+        continue;
+      }
       // A bang is a bang only when followed by whitespace or end-of-input,
       // so "!design" is a search for "!design", not an engine switch.
       const size_t bang_len = 2;

@@ -11,6 +11,9 @@
 #   5. SBOM generation   (fails if any dependency lacks a license)
 #   6. theme tokens      (tools/verify/check_themes.py — WCAG AA + preset sync)
 #   7. Rust tests        (cargo test --workspace) — skipped with SKIP_RUST=1
+#   8. C++ core logic    (portable shim: the verbatim product sources compile
+#                         against a minimal gtest/GURL/base subset and RUN
+#                         their unit tests — skipped with SKIP_CPP=1)
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -73,6 +76,20 @@ elif command -v cargo >/dev/null 2>&1; then
   fi
 else
   printf '  SKIP  cargo not installed in this environment (CI runners install Rust)\n'
+fi
+
+# 8. portable C++ core-logic tests ---------------------------------------------
+head "C++ core logic (portable shim, verbatim product sources)"
+if [[ "${SKIP_CPP:-0}" == "1" ]]; then
+  printf '  SKIP  cpp (SKIP_CPP=1)\n'
+elif command -v g++ >/dev/null 2>&1 || command -v clang++ >/dev/null 2>&1; then
+  if bash tools/portable_shim/run_core_tests.sh; then
+    ok "portable core-logic tests"
+  else
+    bad "portable core-logic tests"
+  fi
+else
+  printf '  SKIP  no C++ compiler in this environment (CI runners install one)\n'
 fi
 
 printf '\n'

@@ -272,16 +272,21 @@ BlackboxGlassParams ResolveGlassParams(BlackboxThemeId id, BlackboxGlassLevel le
   // is the product rule, and the UI must stay readable over any page.
   switch (level) {
     case BlackboxGlassLevel::kOpaque:
-      return {255, 255, /*blur*/ 0, /*scrim*/ 0};
+      return {static_cast<uint8_t>(255), static_cast<uint8_t>(255),
+              /*blur*/ 0, /*scrim*/ 0};
     case BlackboxGlassLevel::kSubtleGlass:
-      return {dark ? 235u : 238u, dark ? 216u : 222u, /*blur*/ 24,
+      // static_cast: brace-init from unsigned literals would narrow-fail
+      // under -Werror on the Chromium build (found by the portable gate).
+      return {static_cast<uint8_t>(dark ? 235 : 238),
+              static_cast<uint8_t>(dark ? 216 : 222), /*blur*/ 24,
               dark ? 90 : 64};
     case BlackboxGlassLevel::kClearGlass:
-      return {dark ? 216u : 222u, dark ? 188u : 196u, /*blur*/ 48,
+      return {static_cast<uint8_t>(dark ? 216 : 222),
+              static_cast<uint8_t>(dark ? 188 : 196), /*blur*/ 48,
               dark ? 128 : 96};
   }
   NOTREACHED();
-  return {255, 255, 0, 0};
+  return {static_cast<uint8_t>(255), static_cast<uint8_t>(255), 0, 0};
 }
 
 BlackboxGlassLevel ResolveGlassLevel(BlackboxGlassLevel requested, BlackboxGlassCapability cap) {

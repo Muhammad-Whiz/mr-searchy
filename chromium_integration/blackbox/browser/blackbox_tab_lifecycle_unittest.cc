@@ -27,6 +27,14 @@ BlackboxTabState Dormant(int64_t idle_hours) {
   return s;
 }
 
+// Minute-scale dormancy for threshold tests: the standard (60 min) and
+// moderate (15 min) idle thresholds are minute-scale policy constants.
+BlackboxTabState DormantMinutes(int64_t idle_minutes) {
+  BlackboxTabState s;
+  s.idle_ms = idle_minutes * 60 * 1000;
+  return s;
+}
+
 }  // namespace
 
 TEST(BlackboxTabLifecycleTest, HardProtectionsAlwaysVeto) {
@@ -63,22 +71,32 @@ TEST(BlackboxTabLifecycleTest, StandardThresholdAtNoPressure) {
   const BlackboxTabSleepPolicy policy;
   EXPECT_EQ(EvaluateTabSleep(Active(), policy, BlackboxMemoryPressure::kNone),
             BlackboxTabSleepDecision::kWatch);
-  EXPECT_EQ(EvaluateTabSleep(Dormant(59), policy, BlackboxMemoryPressure::kNone),
+  EXPECT_EQ(EvaluateTabSleep(DormantMinutes(59), policy,
+                             BlackboxMemoryPressure::kNone),
             BlackboxTabSleepDecision::kWatch);
-  EXPECT_EQ(EvaluateTabSleep(Dormant(61), policy, BlackboxMemoryPressure::kNone),
+  EXPECT_EQ(EvaluateTabSleep(DormantMinutes(61), policy,
+                             BlackboxMemoryPressure::kNone),
+            BlackboxTabSleepDecision::kSleepNow);
+  EXPECT_EQ(EvaluateTabSleep(Dormant(1), policy, BlackboxMemoryPressure::kNone),
             BlackboxTabSleepDecision::kSleepNow);
 }
 
 TEST(BlackboxTabLifecycleTest, ModeratePressureLowersThreshold) {
   const BlackboxTabSleepPolicy policy;
-  EXPECT_EQ(EvaluateTabSleep(Dormant(16), policy, BlackboxMemoryPressure::kModerate),
-            BlackboxTabSleepDecision::kSleepNow);
-  EXPECT_EQ(EvaluateTabSleep(Dormant(10), policy, BlackboxMemoryPressure::kModerate),
-            BlackboxTabSleepDecision::kWatch);
+  EXPECT_EQ(
+      EvaluateTabSleep(DormantMinutes(16), policy, BlackboxMemoryPressure::kModerate),
+      BlackboxTabSleepDecision::kSleepNow);
+  EXPECT_EQ(
+      EvaluateTabSleep(DormantMinutes(10), policy, BlackboxMemoryPressure::kModerate),
+      BlackboxTabSleepDecision::kWatch);
 }
 
 TEST(BlackboxTabLifecycleTest, CriticalPressureProtectsMostRecentlyUsed) {
-  const BlackboxTabSleepPolicy policy;
+  BlackboxTabSleepPolicy policy;
+  // Fraction cap is tested separately; disabled here so this test pins the
+  // MRU contract alone. With the default 60% cap the sweep stops at
+  // min(10 - 3, 60% * 10) = 6 sleeps — the cap correctly wins.
+  policy.max_sleep_fraction_pct = 100;
   // 10 eligible tabs, MRU protection = 3: the 3 freshest survive.
   std::vector<BlackboxTabState> tabs;
   int64_t id = 1;
