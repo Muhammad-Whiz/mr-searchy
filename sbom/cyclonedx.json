@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:blackbox-20261225T065852Z",
+  "serialNumber": "urn:uuid:blackbox-20261225T070304Z",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-25T06:58:52.543052+00:00",
+    "timestamp": "2026-12-25T07:03:04.422452+00:00",
     "component": {
       "type": "application",
       "bom-ref": "blackbox:product",

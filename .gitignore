@@ -14,12 +14,13 @@ __pycache__/
 sbom/*.tmp
 
 # Local Chromium checkout / build roots created by build/bootstrap.sh
+# (root-anchored so services/*/src Rust sources are never ignored)
 .blackbox-build/
-out/
-src/
+/out/
+/src/
 
 # Patch-pipeline working state
-.blackbox/
+/.blackbox/
 *.log
 !docs/implementation/assets/*.log
 

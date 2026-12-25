@@ -27,7 +27,9 @@ jobs:
           workspaces: services
 
       - name: Prepare Python deps
-        run: pip3 install pyyaml
+        run: |
+          python3 -m pip install --break-system-packages --quiet pyyaml \
+            || python3 -m pip install --quiet pyyaml
 
       - name: Run every verification gate (same script as local)
         run: bash tools/verify/run_all.sh
