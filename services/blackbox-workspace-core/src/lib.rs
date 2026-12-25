@@ -186,9 +186,9 @@ mod tests {
         let mut m = WorkspaceManager::new();
         let a = m.create_workspace("A", 10).unwrap();
         let b = m.create_workspace("B", 20).unwrap();
-        let c = m.create_workspace("C", 5).unwrap();
+        m.create_workspace("C", 5).unwrap();
         m.switch_to(b).unwrap();
-        assert_eq!(m.active().map(|w| w.name), Some("B".to_string()));
+        assert_eq!(m.active().map(|w| w.name.as_str()), Some("B"));
         let names: Vec<&str> = m.snapshot().iter().map(|w| w.name.as_str()).collect();
         assert_eq!(names, vec!["C", "A", "B"]); // creation-time order
         assert_eq!(m.switch_to(9999), Err(WorkspaceError::NotFound));

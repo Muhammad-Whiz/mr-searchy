@@ -222,7 +222,7 @@ mod tests {
         let mut q = queue();
         assert_eq!(q.enqueue("", None), Err(QueueError::UrlEmpty));
         assert_eq!(
-            q.enqueue(&"https://x/".to_string() + &"a".repeat(MAX_URL_LEN), None),
+            q.enqueue(&format!("https://x/{}", "a".repeat(MAX_URL_LEN)), None),
             Err(QueueError::UrlTooLong)
         );
     }
