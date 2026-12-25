@@ -65,7 +65,16 @@ For comparison, the same full run costs ≈ $16–20 on AWS on-demand and ≈ $1
 
 Fallback if Hetzner is unavailable to the owner: GCP c4-standard-32 (option 3) — fully scripted by the same provisioning script with a different driver.
 
-## 5. Approval requested (nothing purchased yet)
+## 5. Approval status (2026-12-25)
+
+**Owner approved starting the build** on 2026-12-25 ("go now and start
+building"). Nothing has been spent: the sandbox executing the project holds no
+cloud credentials, so provisioning is owner-executed — the exact human steps
+are [OWNER_BUILD_RUNBOOK.md](OWNER_BUILD_RUNBOOK.md) (≤ 30 minutes of owner
+time, everything after provisioning is scripted). The mechanical guard below
+stays in force.
+
+## 5.1 Approval requested (nothing purchased yet)
 
 | Item | Ceiling |
 |---|---|
