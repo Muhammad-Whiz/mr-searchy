@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["blackbox-workspace-core", "blackbox-download-queue"]
+members = ["blackbox-workspace-core", "blackbox-download-queue", "blackbox-net-accel"]
 
 [workspace.package]
 edition = "2021"

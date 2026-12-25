@@ -11,6 +11,7 @@ service contract demands them (e.g. `adblock-rust` for Privacy Shield, per
 |---|---|---|
 | `blackbox-workspace-core` | workspace domain model + tab sleep eligibility policy | in-process service behind `kWorkspaceServiceBridge` (M3+) |
 | `blackbox-download-queue` | bounded download job lifecycle (queue/active/pause/resume) | orchestrates Chromium download controller via explicit commands (M3+) |
+| `blackbox-net-accel` | predictive preconnect/DNS policy for slow networks (budget-capped plans, HTTPS-only, no private origins) | plan consumer behind `kNetAccelerator` (M2); in-process twin in `browser/blackbox_net_accelerator.cc` |
 
 ## Engineering rules
 

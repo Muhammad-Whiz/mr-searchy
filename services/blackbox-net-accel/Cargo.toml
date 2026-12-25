@@ -1,0 +1,11 @@
+# Blackbox — blackbox-net-accel: predictive connection warm-up policy service.
+# The out-of-process home of the net-accelerator scoring policy (the in-process
+# twin lives in chromium_integration/.../browser/blackbox_net_accelerator.cc; the two
+# must agree on budgets and safety rules — both suites assert the same table).
+[package]
+name = "blackbox-net-accel"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
