@@ -200,10 +200,16 @@ mod tests {
         let mut m = WorkspaceManager::new();
         let a = m.create_workspace("A", 1).unwrap();
         let b = m.create_workspace("B", 2).unwrap();
-        assert_eq!(m.remove_workspace(b), Err(WorkspaceError::ActiveWorkspace));
-        m.switch_to(a).unwrap();
-        assert_eq!(m.remove_workspace(a), Err(WorkspaceError::ActiveWorkspace));
+        // Active workspace is A (first created): removing the non-active
+        // workspace B succeeds.
         m.remove_workspace(b).unwrap();
+        // Back to two workspaces with A active: removing the ACTIVE one is
+        // refused; the non-active one can go.
+        m.switch_to(a).unwrap();
+        let c = m.create_workspace("C", 3).unwrap();
+        assert_eq!(m.remove_workspace(a), Err(WorkspaceError::ActiveWorkspace));
+        m.remove_workspace(c).unwrap();
+        // A alone: the last workspace can never be removed.
         assert_eq!(m.remove_workspace(a), Err(WorkspaceError::LastWorkspace));
     }
 
