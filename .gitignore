@@ -1,0 +1,28 @@
+# Blackbox — product repository
+# NOTE: the Chromium checkout and its build artifacts never live in this repo
+# (see build/bootstrap.sh and docs/implementation/BUILD_INFRASTRUCTURE.md).
+
+# Rust
+target/
+**/*.rs.bk
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Generated SBOM working files (committed snapshot is sbom/cyclonedx.json)
+sbom/*.tmp
+
+# Local Chromium checkout / build roots created by build/bootstrap.sh
+.blackbox-build/
+out/
+src/
+
+# Patch-pipeline working state
+.blackbox/
+*.log
+!docs/implementation/assets/*.log
+
+# Editors / OS
+.DS_Store
+Thumbs.db

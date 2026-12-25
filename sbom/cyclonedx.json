@@ -1,0 +1,377 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:blackbox-20261225T065852Z",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-25T06:58:52.543052+00:00",
+    "component": {
+      "type": "application",
+      "bom-ref": "blackbox:product",
+      "name": "blackbox",
+      "version": "0.1.0-alpha0"
+    },
+    "properties": [
+      {
+        "name": "blackbox:chromium-tag",
+        "value": "162.0.8238.1"
+      },
+      {
+        "name": "blackbox:chromium-sha",
+        "value": "c9d7d871aabc1d893ba4ccffefe0b0482afd1285"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "framework",
+      "bom-ref": "blackbox:dependency:chromium",
+      "name": "chromium",
+      "version": "162.0.8238.1 @ c9d7d871aabc",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/chromium",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://chromium.googlesource.com/chromium/src"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "verified-top-level; bundled-tree file-level review scheduled at each rebase"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "active"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "unmodified upstream code remains upstream; Blackbox patches and the product layer are proprietary and tracked as reviewable diffs"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "blackbox:dependency:depot_tools",
+      "name": "depot_tools",
+      "version": "host-provided",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "mixed"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/depot_tools",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://chromium.googlesource.com/chromium/tools/depot_tools"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "needs-verification"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "active"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "n/a"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "blackbox:dependency:pdfium",
+      "name": "pdfium",
+      "version": "unversioned (planned)",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/pdfium",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pdfium.googlesource.com/pdfium"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "verified"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "planned"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "n/a"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "blackbox:dependency:skia",
+      "name": "skia",
+      "version": "bundled in pinned Chromium tree",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/skia",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://skia.googlesource.com/skia"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "verified-top-level"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "active"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "n/a"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "blackbox:dependency:v8",
+      "name": "v8",
+      "version": "bundled in pinned Chromium tree",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/v8",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://chromium.googlesource.com/v8/v8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "verified"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "active"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "n/a"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "blackbox:dependency:gn",
+      "name": "gn",
+      "version": "host-provided",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/gn",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://gn.googlesource.com/gn"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "needs-verification"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "active"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "n/a"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "blackbox:dependency:ninja",
+      "name": "ninja",
+      "version": "host-provided",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/ninja",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/ninja-build/ninja"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "needs-verification"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "active"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "n/a"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "blackbox:dependency:rust-toolchain",
+      "name": "rust-toolchain",
+      "version": "stable (CI: `dtolnay/rust-toolchain@stable`)",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/rust-toolchain",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.rust-lang.org"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "verified"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "active"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "n/a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "blackbox:dependency:adblock-rust",
+      "name": "adblock-rust",
+      "version": "unversioned (planned)",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "name": "MPL-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/adblock-rust",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/brave/adblock-rust"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "verified (Phase-1 research, docs/01-research/repo-discovery-libraries.md)"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "planned"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "MPL-2.0 file-level copyleft; integration design keeps the dependency in a separately-licensed service crate to protect the proprietary boundary"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "blackbox:dependency:easylist-filters",
+      "name": "easylist-filters",
+      "version": "unversioned (planned)",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "name": "GPL-family"
+          }
+        }
+      ],
+      "purl": "pkg:generic/blackbox-dep/easylist-filters",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/easylist/easylist"
+        }
+      ],
+      "properties": [
+        {
+          "name": "blackbox:license-status",
+          "value": "needs-verification (flagged for legal review in Phase-1 licensing doc)"
+        },
+        {
+          "name": "blackbox:integration-stage",
+          "value": "planned"
+        },
+        {
+          "name": "blackbox:proprietary-boundary",
+          "value": "data distribution obligations reviewed before any public build ships filters"
+        }
+      ]
+    }
+  ]
+}

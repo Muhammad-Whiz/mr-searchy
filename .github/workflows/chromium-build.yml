@@ -1,0 +1,65 @@
+name: Chromium product build
+
+# Heavyweight, honest build workflow.
+#
+# REALITY (documented in docs/implementation/BUILD_INFRASTRUCTURE.md):
+#   A full Chromium checkout + chrome build needs ~150-250 GB disk, 16+ vCPU,
+#   64 GB RAM and several hours. GitHub-hosted runners do NOT meet these
+#   minimums, so this job targets SELF-HOSTED runners labeled [chromium-build].
+#   It will sit queued until such a runner is attached — this is the known,
+#   documented blocker for the first compiled product binary (Milestone 1).
+#
+# Trigger: manual only (workflow_dispatch), never on push.
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_ninja:
+        description: "Fetch + sync + apply + gn gen, but skip the ninja step"
+        required: false
+        default: "false"
+
+jobs:
+  preflight:
+    name: Preflight (hosted, fast)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate build scripts
+        run: |
+          bash -n build/bootstrap.sh && echo "bootstrap.sh syntax OK"
+          bash -n build/make_patches.sh && echo "make_patches.sh syntax OK"
+          python3 -m pip install pyyaml --quiet
+          python3 tools/sbom/generate_sbom.py
+          echo "--- documented minimums ---"
+          cat docs/implementation/BUILD_INFRASTRUCTURE.md | head -40
+
+  product-build:
+    name: Chromium fetch + product build (self-hosted)
+    # Requires a self-hosted runner carrying BOTH labels below.
+    runs-on: [self-hosted, chromium-build]
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bootstrap pinned Chromium + product layer
+        run: bash build/bootstrap.sh
+        env:
+          SKIP_BUILD: ${{ github.event.inputs.skip_ninja || 'false' }}
+
+      - name: Record build metadata
+        if: always()
+        run: |
+          mkdir -p build-artifacts
+          cp build/REVISION_SNAPSHOT.json build-artifacts/ 2>/dev/null || true
+          cp -r src/.blackbox build-artifacts/ 2>/dev/null || true
+
+      - name: Upload build metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-build-metadata
+          path: build-artifacts/
+          if-no-files-found: warn
+          retention-days: 90

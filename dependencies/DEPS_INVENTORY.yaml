@@ -1,0 +1,92 @@
+schema_version: 1
+inventory_of: Blackbox product dependencies (implementation phase)
+maintained_by: tools/sbom/generate_sbom.py (consumes this file, emits sbom/cyclonedx.json)
+rule: >
+  Every entry must carry a license and a license_status. Components that are
+  part of the pinned Chromium tree are reviewed at file level via the upstream
+  tree's own third_party inventory at rebase time; the entries below record the
+  top-level components of that tree plus everything the product adds directly.
+
+components:
+  - name: chromium
+    version_source: PINNED_REVISIONS.md#chromium-tag
+    origin: https://chromium.googlesource.com/chromium/src
+    license: BSD-3-Clause (top-level); the source tree bundles hundreds of third_party components, each governed by its own in-tree license file
+    license_status: verified-top-level; bundled-tree file-level review scheduled at each rebase
+    integration: in-tree product layer (chromium_integration/ synced to chrome/browser/blackbox/)
+    stage: active
+    proprietary_boundary: unmodified upstream code remains upstream; Blackbox patches and the product layer are proprietary and tracked as reviewable diffs
+
+  - name: depot_tools
+    version_source: recorded at first bootstrap (build/REVISION_SNAPSHOT.json)
+    origin: https://chromium.googlesource.com/chromium/tools/depot_tools
+    license: mixed (predominantly BSD-style; contains vendored tools with their own licenses)
+    license_status: needs-verification
+    integration: build host tool (never distributed)
+    stage: active
+
+  - name: pdfium
+    version_source: bundled in pinned Chromium tree (third_party/pdfium)
+    origin: https://pdfium.googlesource.com/pdfium
+    license: BSD-3-Clause
+    license_status: verified
+    integration: in-tree, used by Document/PDF Studio (later milestone)
+    stage: planned
+
+  - name: skia
+    version_source: bundled in pinned Chromium tree (third_party/skia)
+    origin: https://skia.googlesource.com/skia
+    license: BSD-3-Clause (plus bundled third-party components under their own licenses)
+    license_status: verified-top-level
+    integration: in-tree; product theme layer references SkColor types only
+    stage: active
+
+  - name: v8
+    version_source: bundled in pinned Chromium tree (v8/)
+    origin: https://chromium.googlesource.com/v8/v8
+    license: BSD-3-Clause
+    license_status: verified
+    integration: in-tree, unmodified
+    stage: active
+
+  - name: gn
+    version_source: provided by depot_tools / in-tree buildtools
+    origin: https://gn.googlesource.com/gn
+    license: BSD-3-Clause
+    license_status: needs-verification
+    integration: build host tool
+    stage: active
+
+  - name: ninja
+    version_source: provided by depot_tools / in-tree buildtools
+    origin: https://github.com/ninja-build/ninja
+    license: Apache-2.0
+    license_status: needs-verification
+    integration: build host tool
+    stage: active
+
+  - name: rust-toolchain
+    version_source: PINNED_REVISIONS.md#rust-toolchain
+    origin: https://static.rust-lang.org
+    license: MIT OR Apache-2.0 (toolchain distribution)
+    license_status: verified
+    integration: build host tool; product Rust services target stable
+    stage: active
+
+  - name: adblock-rust
+    version_source: planned; selected at Privacy Shield milestone
+    origin: https://github.com/brave/adblock-rust
+    license: MPL-2.0
+    license_status: verified (Phase-1 research, docs/01-research/repo-discovery-libraries.md)
+    integration: as a library dependency of the Rust privacy orchestration service
+    stage: planned
+    proprietary_boundary: MPL-2.0 file-level copyleft; integration design keeps the dependency in a separately-licensed service crate to protect the proprietary boundary
+
+  - name: easylist-filters
+    version_source: planned; data files fetched at build/runtime
+    origin: https://github.com/easylist/easylist
+    license: GPL-family (per-repo); filter-data licensing is a known open question
+    license_status: needs-verification (flagged for legal review in Phase-1 licensing doc)
+    integration: data-only filter lists; no code linkage
+    stage: planned
+    proprietary_boundary: data distribution obligations reviewed before any public build ships filters
