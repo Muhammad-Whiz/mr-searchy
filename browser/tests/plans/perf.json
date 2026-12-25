@@ -1,0 +1,14 @@
+{
+  "name": "perf",
+  "sites": [
+    { "url": "https://example.com/" },
+    { "url": "https://news.ycombinator.com/" },
+    { "url": "https://www.wikipedia.org/" },
+    { "url": "https://duckduckgo.com/?q=browser" }
+  ],
+  "modes": [
+    { "name": "default" },
+    { "name": "throttled-400kbps-300ms", "throttle": { "downKbps": 400, "upKbps": 150, "latencyMs": 300 } },
+    { "name": "throttled-400kbps-lite", "throttle": { "downKbps": 400, "upKbps": 150, "latencyMs": 300 }, "lite": true }
+  ]
+}

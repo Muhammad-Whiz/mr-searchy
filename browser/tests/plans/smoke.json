@@ -1,0 +1,6 @@
+{
+  "name": "smoke",
+  "sites": [
+    { "url": "https://example.com/", "expectTitle": "Example Domain", "shot": "smoke-example.png" }
+  ]
+}

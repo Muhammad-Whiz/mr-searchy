@@ -1,0 +1,12 @@
+{
+  "name": "realweb",
+  "sites": [
+    { "url": "https://example.com/", "expectTitle": "Example Domain", "shot": "site-example.png" },
+    { "url": "https://www.wikipedia.org/", "expectTitle": "Wikipedia", "shot": "site-wikipedia.png" },
+    { "url": "https://news.ycombinator.com/", "expectTitle": "Hacker", "shot": "site-hackernews.png" },
+    { "url": "https://github.com/Muhammad-Whiz/blackbox", "expectTitle": "blackbox", "shot": "site-github-repo.png" },
+    { "url": "https://duckduckgo.com/?q=mr+blackbox+browser", "expectTitle": "DuckDuckGo", "shot": "site-ddg-search.png" },
+    { "url": "https://this-host-does-not-exist-blackbox.invalid/", "shot": "error-page.png" }
+  ],
+  "modes": [{ "name": "default" }]
+}

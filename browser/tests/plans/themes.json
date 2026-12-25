@@ -1,0 +1,10 @@
+{
+  "name": "themes",
+  "uiShots": [
+    { "theme": "graphite-glass", "glass": "subtle", "file": "theme-graphite-subtle.png" },
+    { "theme": "daylight", "glass": "opaque", "file": "theme-daylight-opaque.png" },
+    { "theme": "sakura-bloom", "glass": "clear", "file": "theme-sakura-clear.png" },
+    { "theme": "amber-dusk", "glass": "subtle", "file": "theme-amber-subtle.png" },
+    { "theme": "ocean-deep", "glass": "clear", "file": "theme-ocean-clear.png" }
+  ]
+}

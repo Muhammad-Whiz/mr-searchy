@@ -1,0 +1,7 @@
+{
+  "name": "errdbg",
+  "sites": [
+    { "url": "https://this-host-does-not-exist-blackbox.invalid/", "shot": "error-page.png" }
+  ],
+  "modes": [{ "name": "default" }]
+}
