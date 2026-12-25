@@ -35,6 +35,11 @@ results in `MILESTONE_0_REPORT.md` pretend otherwise.
 
 ## Attaching a build runner (the one step between here and M1)
 
+> **Milestone 1 update:** the full provider comparison, exact per-run cost
+> model, guardrails and the owner approval request now live in
+> [BUILD_HOST_STRATEGY.md](BUILD_HOST_STRATEGY.md) — read that first; this
+> section is the generic runner-attach procedure.
+
 1. Provision a host per the table above (a rented 16 vCPU / 64 GB / 250 GB NVMe
    machine is sufficient; roughly $80–160/month cloud, cheaper reserved).
 2. Install the GitHub Actions runner agent, register with labels
