@@ -29,7 +29,7 @@
 | Milestone | Scope | Status |
 |---|---|---|
 | **M0 — Engineering foundation** | Chromium pin (`162.0.8238.1` by tag **and** SHA) · reproducible bootstrap · manifest-driven patch system · C++ product layer · Rust services with unit tests · CI on all 3 desktop OSes · licensed SBOM gate | **complete** — [report](docs/implementation/MILESTONE_0_REPORT.md) |
-| **M1 — Real browser shell (source complete, binary pending host)** | Theme system: **9 themes (Light · Dark · 7 moods) × Opaque/Subtle/Clear glass, WCAG-AA machine-gated** · motion system (≤250 ms interactive, reduced-motion, no-GPU degradation) · omnibox navigation policy (URL/search, HTTPS upgrade, 6 engines, bang switching) · tab lifecycle controller (hard protections + memory-pressure sweep) · Net Accelerator (predictive preconnect, in-process + Rust service, 10 tests) · build-host strategy with exact costs (€1.7–2.9 per cold build, awaiting approval — no purchase made) · 28 Rust tests + 12 repo gates green | **complete at its honest boundary** — [report](docs/implementation/MILESTONE_1_REPORT.md) · first compiled binary + screenshots gated on [host approval](docs/implementation/BUILD_HOST_STRATEGY.md) |
+| **M1 — Real browser shell (source complete, binary pending host)** | Theme system: **9 themes (Light · Dark · 7 moods) × Opaque/Subtle/Clear glass, WCAG-AA machine-gated** · motion system (≤250 ms interactive, reduced-motion, no-GPU degradation) · omnibox navigation policy (URL/search, HTTPS upgrade, 6 engines, bang switching) · tab lifecycle controller (hard protections + memory-pressure sweep) · Net Accelerator (predictive preconnect + low-bandwidth quality profile + search-intent warm plan — the engine handshake starts before typing ends) · build-host strategy approved 2026-12-25 (€1.7–2.9 per cold build), provisioning runbook ready · 52 C++ logic cases + 37 Rust tests + 14 repo gates green in CI | **complete at its honest boundary** — [report](docs/implementation/MILESTONE_1_REPORT.md) · first compiled binary + screenshots gated on [host approval](docs/implementation/BUILD_HOST_STRATEGY.md) |
 | M2 — Cross-platform reliability | First compiled product (Phase B steps 1–13) · window bring-up per test matrix · Windows/macOS/Linux builds verified per-OS · native integrations · packaging · crash recovery | next — gated on build host |
 | M3 — Browser essentials | Profiles · history · permissions · tab lifecycle · shortcuts | planned |
 | M4 — Premium experience | Workspaces · vertical tabs · split view · Graphite Glass theme engine · motion system | planned |
@@ -81,6 +81,18 @@ Integration discipline: **additive-first** — product files sync into `chrome/b
 | [chromium](docs/01-research/repo-discovery-engines.md#1-chromiumchromium) · [cef](docs/01-research/repo-discovery-engines.md#2-chromiumembeddedcef) · [gecko-dev](docs/01-research/repo-discovery-engines.md#5-mozillagecko-dev) · [servo](docs/01-research/repo-discovery-engines.md#8-servoservo) | [adblock-rust](docs/01-research/repo-discovery-libraries.md#1-braveadblock-rust) · [easylist](docs/01-research/repo-discovery-libraries.md#2-easylisteasylist) · [pdfium](docs/01-research/repo-discovery-libraries.md#3-pdfiumpdfium) · [playwright](docs/01-research/repo-discovery-libraries.md#4-microsoftplaywright) | [rust](docs/01-research/repo-discovery-toolchain.md#1-rust-langrust) · [tauri](docs/01-research/repo-discovery-toolchain.md#2-tauri-appstauri) |
 | [brave-core](docs/01-research/repo-discovery-engines.md#3-bravebrave-browser--bravebrave-core) · [ungoogled-chromium](docs/01-research/repo-discovery-engines.md#4-ungoogled-softwareungoogled-chromium) · [zen](docs/01-research/repo-discovery-engines.md#6-zen-browserdesktop) · [floorp](docs/01-research/repo-discovery-engines.md#7-floorp-projectsfloorp) | 9-point report per repo: architecture · modules · reuse · build-needed · license · complexity · maintenance · security | + dependency inventory & SBOM policy |
 
+## The 9 themes (Graphite Glass token system)
+
+**Light · Dark · 7 moods — each in Opaque / Subtle Glass / Clear Glass (27 visual variants), WCAG-AA machine-gated**, accent override, no-GPU fallback to Opaque. The previews below are generated directly from the C++ preset tables and CI-checked for sync — they are design tokens, not screenshots.
+
+<div align="center"><img src="assets/ui/themes/all-9-themes.svg" width="92%" alt="Blackbox 9 themes"/></div>
+
+| | | |
+|---|---|---|
+| [Graphite Glass](assets/ui/themes/graphite-glass.svg) | [Daylight](assets/ui/themes/daylight.svg) | [Midnight](assets/ui/themes/midnight.svg) |
+| [Nord Frost](assets/ui/themes/nord-frost.svg) | [Sakura Bloom](assets/ui/themes/sakura-bloom.svg) | [Matcha Garden](assets/ui/themes/matcha-garden.svg) |
+| [Amber Dusk](assets/ui/themes/amber-dusk.svg) | [Ocean Deep](assets/ui/themes/ocean-deep.svg) | [Solar Flare](assets/ui/themes/solar-flare.svg) |
+
 ## Design preview (Graphite Glass — 10 of 30 comps shipped)
 
 | | |
@@ -102,6 +114,7 @@ Gallery: [01-main-dark](assets/ui/01-main-dark.svg) · [02-main-light](assets/ui
 | [Milestone 0 report](docs/implementation/MILESTONE_0_REPORT.md) | real verification log · what runs / what does not |
 | [Milestone 1 report](docs/implementation/MILESTONE_1_REPORT.md) | theme system · motion · omnibox policy · tab lifecycle · Net Accelerator · honest state table |
 | [Build host strategy](docs/implementation/BUILD_HOST_STRATEGY.md) | 11 providers compared · exact per-run costs · approval request (nothing purchased) |
+| [Owner build runbook](docs/implementation/OWNER_BUILD_RUNBOOK.md) | the ≤30-minute human path from approval to first compiled binary |
 | [Test plan](docs/implementation/TEST_PLAN.md) | Phase-C acceptance matrix · Phase-F runtime matrix · what CI green means |
 | [Performance baseline](docs/implementation/PERFORMANCE_BASELINE.md) | measurement protocol fixed · every number TBD until measured |
 | [Build infrastructure](docs/implementation/BUILD_INFRASTRUCTURE.md) | measured minimums · the one remaining blocker |

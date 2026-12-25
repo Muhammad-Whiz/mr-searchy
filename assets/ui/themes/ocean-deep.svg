@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260" role="img" aria-label="Ocean Deep theme preview">
+  <rect width="360" height="260" rx="14" fill="#0B1220"/>
+  <rect x="0" y="0" width="360" height="52" rx="14" fill="#101A2E"/>
+  <rect x="16" y="12" width="96" height="26" rx="13" fill="#1A2A46"/>
+  <rect x="24" y="22" width="46" height="5" rx="2.5" fill="#2E9BFF"/>
+  <rect x="122" y="14" width="58" height="22" rx="11" fill="#16233C"/>
+  <rect x="196" y="14" width="140" height="22" rx="11" fill="#16233C" stroke="#1E2C48"/>
+  <rect x="206" y="22" width="52" height="5" rx="2.5" fill="#8FA3BF"/>
+  <circle cx="330" cy="25" r="7" fill="none" stroke="#2E9BFF" stroke-width="2"/>
+  <rect x="16" y="66" width="328" height="86" rx="10" fill="#101A2E"/>
+  <rect x="30" y="82" width="180" height="9" rx="4.5" fill="#E6EEF9"/>
+  <rect x="30" y="100" width="280" height="6" rx="3" fill="#8FA3BF"/>
+  <rect x="30" y="114" width="246" height="6" rx="3" fill="#8FA3BF"/>
+  <rect x="30" y="132" width="96" height="14" rx="7" fill="#2E9BFF"/>
+  <rect x="26" y="218" width="52" height="10" rx="5" fill="#2E9BFF"/><text x="52" y="240" font-size="9" fill="#F2F4F8" text-anchor="middle" font-family="monospace">2E9BFF</text><rect x="88" y="218" width="52" height="10" rx="5" fill="#4FD8C4"/><text x="114" y="240" font-size="9" fill="#F2F4F8" text-anchor="middle" font-family="monospace">4FD8C4</text><rect x="150" y="218" width="52" height="10" rx="5" fill="#34C98F"/><text x="176" y="240" font-size="9" fill="#F2F4F8" text-anchor="middle" font-family="monospace">34C98F</text><rect x="212" y="218" width="52" height="10" rx="5" fill="#FFC864"/><text x="238" y="240" font-size="9" fill="#F2F4F8" text-anchor="middle" font-family="monospace">FFC864</text><rect x="274" y="218" width="52" height="10" rx="5" fill="#FF6B6B"/><text x="300" y="240" font-size="9" fill="#F2F4F8" text-anchor="middle" font-family="monospace">FF6B6B</text>
+  <text x="16" y="256" font-size="13" font-weight="600" fill="#F2F4F8" font-family="sans-serif">Ocean Deep</text>
+  <text x="344" y="256" font-size="10" fill="#F2F4F8" text-anchor="end" font-family="sans-serif">abyssal blue glass</text>
+</svg>

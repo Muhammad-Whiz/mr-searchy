@@ -14,6 +14,7 @@
 #   8. C++ core logic    (portable shim: the verbatim product sources compile
 #                         against a minimal gtest/GURL/base subset and RUN
 #                         their unit tests — skipped with SKIP_CPP=1)
+#   9. theme showcase    (assets/ui/themes must match blackbox_theme_engine.cc)
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -90,6 +91,14 @@ elif command -v g++ >/dev/null 2>&1 || command -v clang++ >/dev/null 2>&1; then
   fi
 else
   printf '  SKIP  no C++ compiler in this environment (CI runners install one)\n'
+fi
+
+# 9. theme showcase sync ------------------------------------------------------
+head "theme showcase (generated vs engine presets)"
+if python3 tools/assets/generate_theme_showcase.py --check; then
+  ok "theme showcase in sync"
+else
+  bad "theme showcase in sync"
 fi
 
 printf '\n'

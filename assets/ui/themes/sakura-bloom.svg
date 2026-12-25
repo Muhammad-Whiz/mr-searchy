@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260" role="img" aria-label="Sakura Bloom theme preview">
+  <rect width="360" height="260" rx="14" fill="#FFF5F7"/>
+  <rect x="0" y="0" width="360" height="52" rx="14" fill="#FFFFFF"/>
+  <rect x="16" y="12" width="96" height="26" rx="13" fill="#FFFFFF"/>
+  <rect x="24" y="22" width="46" height="5" rx="2.5" fill="#C2185B"/>
+  <rect x="122" y="14" width="58" height="22" rx="11" fill="#FDECEF"/>
+  <rect x="196" y="14" width="140" height="22" rx="11" fill="#FDECEF" stroke="#F3D5DD"/>
+  <rect x="206" y="22" width="52" height="5" rx="2.5" fill="#7A5866"/>
+  <circle cx="330" cy="25" r="7" fill="none" stroke="#C2185B" stroke-width="2"/>
+  <rect x="16" y="66" width="328" height="86" rx="10" fill="#FFFFFF"/>
+  <rect x="30" y="82" width="180" height="9" rx="4.5" fill="#3D2B33"/>
+  <rect x="30" y="100" width="280" height="6" rx="3" fill="#7A5866"/>
+  <rect x="30" y="114" width="246" height="6" rx="3" fill="#7A5866"/>
+  <rect x="30" y="132" width="96" height="14" rx="7" fill="#C2185B"/>
+  <rect x="26" y="218" width="52" height="10" rx="5" fill="#C2185B"/><text x="52" y="240" font-size="9" fill="#101318" text-anchor="middle" font-family="monospace">C2185B</text><rect x="88" y="218" width="52" height="10" rx="5" fill="#7B3F98"/><text x="114" y="240" font-size="9" fill="#101318" text-anchor="middle" font-family="monospace">7B3F98</text><rect x="150" y="218" width="52" height="10" rx="5" fill="#2E7D51"/><text x="176" y="240" font-size="9" fill="#101318" text-anchor="middle" font-family="monospace">2E7D51</text><rect x="212" y="218" width="52" height="10" rx="5" fill="#9A6A00"/><text x="238" y="240" font-size="9" fill="#101318" text-anchor="middle" font-family="monospace">9A6A00</text><rect x="274" y="218" width="52" height="10" rx="5" fill="#B3261E"/><text x="300" y="240" font-size="9" fill="#101318" text-anchor="middle" font-family="monospace">B3261E</text>
+  <text x="16" y="256" font-size="13" font-weight="600" fill="#101318" font-family="sans-serif">Sakura Bloom</text>
+  <text x="344" y="256" font-size="10" fill="#101318" text-anchor="end" font-family="sans-serif">soft pink glass</text>
+</svg>

@@ -49,6 +49,55 @@ Linux is the first target (`build/gn_args/blackbox.gn`: Wayland + X11); Windows/
 - C++ unit tests for the theme engine (11 cases), motion (5), tab lifecycle (7), net accelerator (6), omnibox resolver (10) are committed and wired into the `blackbox_unittests` GN target — they execute on the build host the moment the tree compiles.
 - Runtime matrices (Phase F) are specified with pass criteria in [TEST_PLAN.md §3](TEST_PLAN.md); **no runtime result is reported because no binary exists.**
 
+## Session addendum — 2026-12-25 (same-day second wave)
+
+While the build-host approval was being settled, the host-independent work
+continued and produced the following, all committed and green:
+
+1. **The C++ unit tests now RUN in CI — not just "staged".** A minimal,
+   documented shim (`tools/portable_shim/`: gtest subset, GURL subset,
+   base/strings subset, SkColor) compiles the **verbatim product files**
+   (staged through the same `apply_patches.py` pipeline the Chromium build
+   consumes) with `g++ -std=c++20` and executes **52 pure-logic test cases**
+   on every push. Shim semantics were verified against upstream source
+   (`kUrlEscape` charmap decoded bit-by-bit, GURL top-level alias, constexpr
+   `SkColorSetRGB`), with host-verification notes for Phase B step 8.
+   First run caught **three real defects**:
+   - *product:* omnibox bang matching had no word boundary — "!design ideas"
+     wrongly resolved as a "!d" bang (fixed; the test suite had already
+     encoded the intended behavior but had never been executed);
+   - *product:* brace-init narrowing in `ResolveGlassParams` would have
+     failed the `-Werror` Chromium build (fixed with explicit casts);
+   - *tests:* tab-lifecycle unit mismatch (minutes vs hours) and an MRU test
+     colliding with the default fraction cap — repaired without weakening
+     any product rule.
+   The gate itself is adversarially validated: an injected 620 ms motion
+   token is caught by the <=250 ms invariant; a shim defect (ASSERT macros
+   silently swallowing failures) was found by empirical probing and fixed.
+2. **Net Accelerator — low-bandwidth quality profile + search-intent warm
+   plan** (the owner's "faster on low internet / faster search engine"
+   requirement, implemented honestly): connection-quality buckets from RTT +
+   downlink scale the speculation budget DOWN on slow links (speculation is
+   the scarce resource there); DNS shrinks less than preconnects (one small
+   packet vs several round trips). `BuildSearchIntentPlan` fires on omnibox
+   focus / suggestion intent: engine origin preconnect first, highlighted
+   suggestion second, best known destination while slots remain, DNS for the
+   rest. Nothing makes the engine itself faster — the handshake starts
+   EARLIER. Rust parity in `blackbox-net-accel` (C++ is the source of truth; both
+   sides carry the same thresholds in unit tests). Composition verified by
+   an empirical probe, not by reading the code.
+3. **Build-host approval recorded** (owner, 2026-12-25: "go now and start
+   building"). [OWNER_BUILD_RUNBOOK.md](OWNER_BUILD_RUNBOOK.md) is now the
+   single remaining step: <= 30 minutes of owner time, everything after
+   provisioning scripted. Spend remains impossible from the executing
+   sandbox (no cloud credentials) — the mechanical guard stands.
+4. **Theme showcase** generated *from the C++ preset tables* (never drifts;
+   CI-checked sync gate) — assets/ui/themes/, presented in the README.
+   Design tokens, not screenshots.
+
+**Counts now:** 52 C++ logic cases + 37 Rust unit tests + 14 repo gates,
+all green locally (Rust via CI for this sandbox) and in CI.
+
 ## Honest state table
 
 | Directive deliverable | Status |
@@ -57,14 +106,14 @@ Linux is the first target (`build/gn_args/blackbox.gn`: Wayland + X11); Windows/
 | First real Blackbox window | source + policy layer ready; compiles on the approved host |
 | Screenshots of the running app | **none exist; none claimed** |
 | Build logs | template + pipeline ready; produced on first host build |
-| Test report | 28 Rust + 12 repo gates green now; C++ suites staged; runtime matrix defined |
+| Test report | 37 Rust + 52 C++ (portable shim) + 14 repo gates green now; C++ gtest suites also staged for the host; runtime matrix defined |
 | Performance baseline | protocol fixed, all values TBD — no invented numbers |
 | Remaining blockers | see below |
 | Milestone 2 next steps | below |
 
 ## Blockers (all external, all recorded)
 
-1. **Build host approval** — €40 ceiling requested in BUILD_HOST_STRATEGY §5. This is the single gate between the current state and a compiled binary.
+1. **Build host provisioning** — approved 2026-12-25; [OWNER_BUILD_RUNBOOK.md](OWNER_BUILD_RUNBOOK.md) is the single step between the current state and a compiled binary. Nothing has been spent.
 2. **Signing credentials** (macOS notarization, Windows EV) — owner-provided, M2 gate; nothing is published before then.
 3. **Sandbox environment limits** — no sudo/7 GB disk: permanent constraint for Chromium compilation; documented, not worked around.
 
