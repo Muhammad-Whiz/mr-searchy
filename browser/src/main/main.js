@@ -69,6 +69,7 @@ app.whenReady().then(() => {
   // Registered on the PERSIST session (ses.protocol) — tabs live on that
   // session, so the scheme handler must exist there, not on the default one.
   const PAGE_DIR = path.join(__dirname, '..', 'renderer', 'pages');
+  const FIXTURE_DIR = path.join(__dirname, '..', '..', 'tests', 'fixtures');
   const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
   ses.protocol.handle('blackbox', async (req) => {
     try {
@@ -79,6 +80,17 @@ app.whenReady().then(() => {
       if (u.hostname === 'error') {
         const q = u.searchParams;
         return new Response(errorPageHtml(q.get('code'), q.get('desc'), q.get('u')), { headers: { 'content-type': 'text/html' } });
+      }
+      if (u.hostname === 'fixture') {
+        // Test-only host: benchmark fixtures load through our own protocol so
+        // sandboxed tabs can navigate to them and webRequest still sees the
+        // https subresources (that is the whole point of the Lite benchmark).
+        if (!IS_TEST) return new Response('fixture host is test-only', { status: 404 });
+        const rel = u.pathname.replace(/^\/+/, '') || 'index.html';
+        if (rel.includes('..') || !/^[\w./-]+$/.test(rel)) return new Response('bad path', { status: 400 });
+        const p = path.join(FIXTURE_DIR, rel);
+        if (!fs.existsSync(p)) return new Response('not found', { status: 404 });
+        return new Response(fs.readFileSync(p), { headers: { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' } });
       }
       const map = { newtab: 'newtab.html', history: 'history.html', bookmarks: 'bookmarks.html' };
       const page = map[u.hostname];

@@ -2,9 +2,12 @@
   "name": "blackbox-browser",
   "productName": "Blackbox",
   "version": "1.0.0",
-  "description": "Blackbox — a Chromium-engine browser with the Graphite Glass UI. Sandbox-first build track: the browser shell is 100% our code, rendering runs on the real Chromium engine shipped by the Electron runtime. The native C++ fork (chromium_integration/) is the follow-on track pending build-host execution.",
+  "description": "Blackbox \u2014 a Chromium-engine browser with the Graphite Glass UI. Sandbox-first build track: the browser shell is 100% our code, rendering runs on the real Chromium engine shipped by the Electron runtime. The native C++ fork (chromium_integration/) is the follow-on track pending build-host execution.",
   "main": "src/main/main.js",
-  "author": "The Blackbox Authors",
+  "author": {
+    "name": "The Blackbox Authors",
+    "email": "blackbox@users.noreply.github.com"
+  },
   "license": "SEE LICENSE.md",
   "scripts": {
     "start": "electron .",
@@ -39,13 +42,7 @@
         "zip"
       ],
       "category": "Network",
-      "icon": "build-res/icons",
-      "desktop": {
-        "Name": "Blackbox",
-        "Comment": "The Internet, Reimagined — premium, private, fast on any connection.",
-        "StartupWMClass": "Blackbox",
-        "Keywords": "browser;internet;web;search"
-      }
+      "icon": "build-res/icons"
     },
     "win": {
       "target": [
@@ -62,5 +59,6 @@
       "category": "public.app-category.productivity",
       "icon": "build-res/icons"
     }
-  }
+  },
+  "homepage": "https://github.com/Muhammad-Whiz/blackbox"
 }

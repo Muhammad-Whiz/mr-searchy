@@ -40,6 +40,7 @@ class TabManager extends EventEmitter {
   emitTab(type, tab, data) { this.emit('tab-event', { type, tabId: tab.id, data: data === undefined ? null : data }); }
 
   createTab(url, activate = true) {
+    const dbgCreate = (...a) => { if (process.env.BB_TEST_PLAN) console.log('[tab-dbg]', 'create', ...a); };
     const view = new WebContentsView({
       webPreferences: {
         partition: this.partition,
@@ -56,7 +57,7 @@ class TabManager extends EventEmitter {
     this.order.push(tab.id);
     if (activate) this.activate(tab.id, { skipCreate: true });
     this.emitChange();
-    view.webContents.loadURL(tab.url).catch(e => dbg('loadURL-reject', e.message));
+    view.webContents.loadURL(tab.url).catch(e => dbgCreate('loadURL-reject', e.message));
     return tab;
   }
 

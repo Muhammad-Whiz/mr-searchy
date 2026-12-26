@@ -83,8 +83,10 @@ async function run(ctx) {
   }
 
   async function measureSite(site, mode) {
+    // ${FIXTURES} plans resolve to the blackbox://fixture protocol host (the
+    // sandboxed tab renderer cannot navigate to file:// URLs).
     const url = String(site.url).includes('${FIXTURES}')
-      ? String(site.url).replace('${FIXTURES}', FIXTURES_DIR)
+      ? String(site.url).replace('${FIXTURES}', 'blackbox://fixture')
       : site.url;
     const rec = { mode: mode.name, url, ok: false };
     const t0 = Date.now();
