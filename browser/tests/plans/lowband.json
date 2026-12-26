@@ -1,0 +1,12 @@
+{
+  "name": "lowband",
+  "sites": [
+    { "url": "${FIXTURES}/trackers/index.html", "expectTitle": "Tracker Fixture" },
+    { "url": "https://example.com/" },
+    { "url": "https://news.ycombinator.com/" }
+  ],
+  "modes": [
+    { "name": "400kbps-default", "throttle": { "downKbps": 400, "upKbps": 150, "latencyMs": 300 } },
+    { "name": "400kbps-lite", "throttle": { "downKbps": 400, "upKbps": 150, "latencyMs": 300 }, "lite": true }
+  ]
+}

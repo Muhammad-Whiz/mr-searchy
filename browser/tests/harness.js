@@ -17,8 +17,10 @@
 const path = require('path');
 const fs = require('fs');
 
-const OUT_DIR = process.env.BB_TEST_OUT || '/home/z/my-project/blackbox/browser/test-results';
-const SHOT_DIR = process.env.BB_TEST_SHOTS || '/home/z/my-project/blackbox/docs/screenshots';
+const REPO_ROOT = path.join(__dirname, '..', '..');
+const OUT_DIR = process.env.BB_TEST_OUT || path.join(REPO_ROOT, 'browser', 'test-results');
+const SHOT_DIR = process.env.BB_TEST_SHOTS || path.join(REPO_ROOT, 'docs', 'screenshots');
+const FIXTURES_DIR = path.join(__dirname, 'fixtures');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const withTimeout = (p, ms, label) => Promise.race([
@@ -81,11 +83,14 @@ async function run(ctx) {
   }
 
   async function measureSite(site, mode) {
-    const rec = { mode: mode.name, url: site.url, ok: false };
+    const url = String(site.url).includes('${FIXTURES}')
+      ? String(site.url).replace('${FIXTURES}', FIXTURES_DIR)
+      : site.url;
+    const rec = { mode: mode.name, url, ok: false };
     const t0 = Date.now();
     let tab;
     try {
-      tab = tabManager.createTab(site.url, true);
+      tab = tabManager.createTab(url, true);
       await withTimeout(new Promise((resolve, reject) => {
         const onEv = (ev) => { if (ev.type === 'loading' && ev.data === false && ev.tabId === tab.id) { cleanup(); resolve(); } };
         const cleanup = () => tabManager.removeListener('tab-event', onEv);
