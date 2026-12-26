@@ -25,8 +25,8 @@ const TRACKERS = [
   'amplitude.com', 'fullstory.com', 'clicktale.net', 'krxd.net',
   'demdex.net', 'omtrdc.net', 'everesttech.net', 'mathtag.com',
   'rubiconproject.com', 'pubmatic.com', 'openx.net', 'smartadserver.com',
-  'sharethrough.com', ' indexexchange.com', 'contextweb.com',
-  'connect.facebook.net', 'facebook.net/tr', 'analytics.tiktok.com',
+  'sharethrough.com', 'indexexchange.com', 'contextweb.com',
+  'connect.facebook.net', 'facebook.net', 'analytics.tiktok.com',
   'ads-twitter.com', 'static.ads-twitter.com', 'bat.bing.com',
   'clarity.ms', 'yandex-metrica.com', 'mc.yandex.ru',
 ];
@@ -34,7 +34,10 @@ const TRACKERS = [
 function hostMatches(url) {
   try {
     const h = new URL(url).hostname.toLowerCase();
-    return TRACKERS.some(t => h === t.trim() || h.endsWith('.' + t.trim()) || h.endsWith(t.trim()));
+    return TRACKERS.some(t0 => {
+      const t = t0.trim();
+      return h === t || h.endsWith('.' + t) || h.endsWith(t);
+    });
   } catch { return false; }
 }
 
@@ -102,4 +105,4 @@ class NetAccelerator {
   }
 }
 
-module.exports = { NetAccelerator, TRACKERS, LAZY_MEDIA_SCRIPT };
+module.exports = { NetAccelerator, TRACKERS, LAZY_MEDIA_SCRIPT, hostMatches };

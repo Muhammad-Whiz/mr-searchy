@@ -16,6 +16,7 @@ const engines = require('./lib/engines');
 const { TabManager } = require('./lib/tabs');
 const { History, Bookmarks, Settings } = require('./lib/store');
 const { NetAccelerator } = require('./lib/netaccel');
+const { initRuntime } = require('./lib/runtime');
 
 const HEADER_H = 84;
 const IS_TEST = !!process.env.BB_TEST_PLAN;
@@ -58,6 +59,7 @@ app.whenReady().then(() => {
   const settingsStore = new Settings(path.join(dataDir, 'settings.json'));
   const history = new History(path.join(dataDir, 'history.json'));
   const bookmarks = new Bookmarks(path.join(dataDir, 'bookmarks.json'));
+  const runtime = initRuntime(); // crash reports local-only; update feed off unless configured
   const netaccel = new NetAccelerator(ses);
   netaccel.install();
   netaccel.setEnabled(settingsStore.get().lite);
@@ -291,6 +293,7 @@ app.whenReady().then(() => {
     themes: themes.THEME_IDS.map(id => ({ id, name: themes.THEMES[id].name, dark: themes.THEMES[id].dark })),
     glassLevels: themes.GLASS_LEVELS, engines: Object.entries(engines.ENGINES).map(([id, e]) => ({ id, name: e.name })),
     maximized: win.isMaximized(),
+    runtime: runtime.info(),
   }));
   ipcMain.handle('ms:tab-new', (e, url) => { tabManager.createTab(url || 'blackbox://newtab'); });
   ipcMain.handle('ms:tab-close', (e, id) => tabManager.close(id));
@@ -333,6 +336,7 @@ app.whenReady().then(() => {
     const tab = tabManager.tabs.get(id || tabManager.activeId);
     if (tab) tab.view.webContents.openDevTools({ mode: 'detach' });
   });
+  ipcMain.handle('ms:updates-check', () => runtime.checkForUpdates());
 
   // Global page-side shortcuts (Ctrl+L etc.) relayed from tab webContents.
   tabManager.on('tab-event', () => {});

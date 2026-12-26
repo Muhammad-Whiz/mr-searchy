@@ -7,7 +7,7 @@ const $ = s => document.querySelector(s);
 const state = {
   tabs: [], activeId: null, settings: {}, downloads: [],
   themes: [], glassLevels: [], engines: [], maximized: false,
-  bookmarksUrl: false,
+  bookmarksUrl: false, runtime: { version: '1.0.0', chrome: '' },
 };
 let menuOpen = null; // 'menu' | 'theme' | 'downloads' | 'ctx'
 
@@ -62,6 +62,8 @@ function renderTabs() {
     const el = document.createElement('div');
     el.className = 'tab' + (t.active ? ' active' : '');
     el.setAttribute('role', 'tab');
+    el.setAttribute('aria-selected', t.active ? 'true' : 'false');
+    el.tabIndex = 0;
     el.title = t.title + '\n' + t.url;
 
     const fav = document.createElement('span');
@@ -80,12 +82,13 @@ function renderTabs() {
     el.appendChild(ttl);
 
     const close = document.createElement('button');
-    close.className = 'close'; close.title = 'Close tab (Ctrl+W)';
+    close.className = 'close'; close.title = 'Close tab (Ctrl+W)'; close.setAttribute('aria-label', 'Close tab: ' + t.title);
     close.innerHTML = '<svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     close.addEventListener('click', e => { e.stopPropagation(); window.ms.closeTab(t.id); });
     el.appendChild(close);
 
     el.addEventListener('mousedown', e => { if (e.button === 1) { e.preventDefault(); window.ms.closeTab(t.id); } else window.ms.activate(t.id); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.ms.activate(t.id); } });
     strip.appendChild(el);
   }
 }
@@ -158,7 +161,7 @@ $('#omnibox-input').addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     const next = e.key === 'ArrowDown' ? Math.min(selIdx + 1, list.length - 1) : Math.max(selIdx - 1, 0);
-    list.forEach((x, i) => x.classList.toggle('sel', i === next));
+    list.forEach((x, i) => { x.classList.toggle('sel', i === next); x.setAttribute('aria-selected', i === next ? 'true' : 'false'); });
   } else if (e.key === 'Enter') {
     e.preventDefault();
     const sel = list[selIdx];
@@ -177,6 +180,7 @@ function renderSuggestions(q, sugg) {
   for (const s of sugg) {
     const row = document.createElement('div');
     row.className = 'sugg'; row.dataset.url = s.url || '';
+    row.setAttribute('role', 'option'); row.setAttribute('aria-selected', 'false');
     const k = document.createElement('span');
     k.className = 'k' + (s.kind === 'search' ? ' search' : '');
     k.textContent = s.kind === 'search' ? 'S' : s.kind === 'bookmark' ? 'B' : 'H';
@@ -267,7 +271,15 @@ function renderMenu() {
     menuItem(IC.palette, 'Themes & glass', () => { closePanels('theme-panel'); menuOpen = 'theme'; renderThemePanel(); }),
     menuItem(IC.motion, 'Reduce motion', () => window.ms.setSettings({ reducedMotion: !s.reducedMotion }), { toggle: s.reducedMotion }),
     menuSep(),
-    menuItem(IC.info, 'About Blackbox', () => { window.ms.navigate(state.activeId, 'blackbox://newtab'); closePanels(); }),
+    menuItem(IC.info, 'About Blackbox', async () => {
+      closePanels();
+      const r = state.runtime || {};
+      const upd = await window.ms.checkUpdates().catch(() => null);
+      let updTxt = '';
+      if (upd && upd.ok) updTxt = upd.updateAvailable ? ` · update available: ${upd.latest}` : ' · up to date';
+      else if (upd && !upd.ok) updTxt = '';
+      toast(`Blackbox v${r.version || '?'} — Chromium ${r.chrome || '?'} engine${updTxt}. Crash data: ${r.crashUpload || 'local-only'}.`);
+    }),
     menuItem(IC.ext, 'Engine DevTools', () => window.ms.devtools(state.activeId)),
   );
   m.hidden = false;
@@ -414,6 +426,7 @@ document.addEventListener('keydown', e => {
   state.themes = s.themes; state.glassLevels = s.glassLevels; state.engines = s.engines;
   state.activeId = (s.tabs.find(t => t.active) || {}).id || null;
   state.maximized = s.maximized;
+  state.runtime = s.runtime || state.runtime;
   if (state.settings.reducedMotion) document.documentElement.classList.add('no-motion');
   const t = state.tabs.find(x => x.id === state.activeId);
   if (t) setOmniboxFromUrl(t.url);

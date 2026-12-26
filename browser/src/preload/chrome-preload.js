@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('ms', {
   openExternal: url => ipcRenderer.invoke('ms:open-external', url),
   window: action => ipcRenderer.invoke('ms:window', action),
   devtools: id => ipcRenderer.invoke('ms:devtools', id),
+  checkUpdates: () => ipcRenderer.invoke('ms:updates-check'),
   onTokens: cb => ipcRenderer.on('ms:tokens', (e, css) => cb(css)),
   onEvent: cb => ipcRenderer.on('ms:event', (e, payload) => cb(payload)),
 });
