@@ -16,6 +16,7 @@
 
 const path = require('path');
 const fs = require('fs');
+const { spawnSync } = require('child_process');
 
 const REPO_ROOT = path.join(__dirname, '..', '..');
 const OUT_DIR = process.env.BB_TEST_OUT || path.join(REPO_ROOT, 'browser', 'test-results');
@@ -50,25 +51,105 @@ async function run(ctx) {
     await sleep(400); // first composited frames
   }
 
-  async function captureScreen(file) {
-    const { desktopCapturer } = require('electron');
-    await waitForVisible();
-    await sleep(500); // let frames composite
-    const sources = await desktopCapturer.getSources({
-      types: ['screen'], thumbnailSize: { width: 1440, height: 900 },
-    });
-    if (!sources.length) throw new Error('no screen source');
-    const png = sources[0].thumbnail.toPNG();
-    if (process.env.BB_TEST_DEBUG) {
-      fs.writeFileSync('/tmp/blackbox-screen-dbg.png', png);
-      console.log('[shot-dbg]', win.isVisible(), win.getContentSize(), 'bytes=', png.length, 'sources=', sources.length);
+  // Per-view capture is the reliable path in software-composited containers:
+  // desktopCapturer can grab a frame before a heavy page has painted. We poll
+  // each view's own composited frame until the content region shows real
+  // painted variety — a real paint signal, not a guessed delay.
+  function diversityOf(img) {
+    const size = img.getSize();
+    const b = img.toBitmap(); // 32bpp
+    const seen = new Set();
+    for (let y = 0; y < size.height; y += 7) {
+      for (let x = 3; x < size.width; x += 53) {
+        const i = (y * size.width + x) * 4;
+        seen.add(b[i] + ',' + b[i + 1] + ',' + b[i + 2]);
+        if (seen.size > 400) return seen.size;
+      }
     }
-    if (png.length < 4096) throw new Error('suspiciously small capture');
-    fs.writeFileSync(path.join(SHOT_DIR, file), png);
+    return seen.size;
+  }
+
+  async function captureView(wc, label) {
+    let best = null;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      await sleep(attempt === 0 ? 400 : 700);
+      let img = null;
+      try {
+        img = await withTimeout(wc.capturePage(), 8000, 'capturePage ' + label);
+      } catch (e) { continue; }
+      if (!img || img.isEmpty()) continue;
+      const div = diversityOf(img);
+      if (!best || div > best.div) best = { img, div };
+      if (div >= 20) break;
+    }
+    return best || { img: null, div: 0 };
+  }
+
+  // The page compositor's own frames — the strongest real-paint signal.
+  // Subscribed BEFORE the first paint (static pages never repaint, so a late
+  // subscription would hang). Collects frames until one shows real painted
+  // variety; otherwise resolves with the best frame seen at timeout.
+  function subscribeFrames(wc, timeoutMs = 30000) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      let best = null;
+      const finish = (fn, arg) => {
+        if (done) return;
+        done = true;
+        try { wc.endFrameSubscription(); } catch (e) {}
+        fn(arg);
+      };
+      try {
+        wc.beginFrameSubscription(image => {
+          try {
+            if (done || !image || image.isEmpty()) return;
+            const d = diversityOf(image);
+            if (!best || d > best.div) {
+              best = { img: image, div: d };
+              console.log('[shot-dbg] frame', JSON.stringify(image.getSize()), 'div=', d);
+            }
+            if (d >= 20) finish(resolve, best);
+          } catch (err) { console.log('[shot-dbg] frame callback error:', err.message); }
+        });
+      } catch (e) { return finish(reject, e); }
+      setTimeout(() => {
+        if (best) finish(resolve, best);
+        else finish(reject, new Error('no composited frame within ' + timeoutMs + 'ms'));
+      }, timeoutMs);
+    });
+  }
+
+  async function captureTabContent(frameP) {
+    if (frameP) {
+      try {
+        const r = await frameP;
+        return r;
+      } catch (e) {
+        console.log('[shot-dbg] early frame subscription failed (' + e.message + '), falling back to capturePage');
+      }
+    }
+    return captureView(tabManager.active().view.webContents, 'tab');
+  }
+
+  async function captureWindow(file, frameP) {
+    const content = await captureTabContent(frameP);
+    const chrome = await captureView(chromeView.webContents, 'chrome');
+    if (!content.img || !chrome.img) throw new Error('capture returned nothing');
+    const tmpC = '/tmp/blackbox-content-' + process.pid + '.png';
+    const tmpH = '/tmp/blackbox-chrome-' + process.pid + '.png';
+    fs.writeFileSync(tmpC, content.img.toPNG());
+    fs.writeFileSync(tmpH, chrome.img.toPNG());
+    const out = path.join(SHOT_DIR, file);
+    const st = spawnSync('python3', [path.join(__dirname, 'stitch.py'), tmpH, tmpC, out], { encoding: 'utf8' });
+    fs.rmSync(tmpC, { force: true }); fs.rmSync(tmpH, { force: true });
+    if (st.status !== 0 || !fs.existsSync(out) || fs.statSync(out).size < 4096) {
+      throw new Error('stitch failed: ' + (st.stderr || st.stdout || st.status));
+    }
+    if (content.div < 20) console.log('[shot-dbg] low tab content diversity', content.div, file);
     return file;
   }
 
-  async function captureActive(file) {
+  async function captureActive(file, frameP) {
     try {
       if (process.env.BB_TEST_DEBUG) {
         const tab = tabManager.active();
@@ -77,7 +158,7 @@ async function run(ctx) {
         );
         console.log('[dom-dbg]', dom);
       }
-      return await captureScreen(file);
+      return await captureWindow(file, frameP);
     }
     catch (e) { results.failures.push('capture ' + file + ': ' + e.message); return null; }
   }
@@ -90,9 +171,12 @@ async function run(ctx) {
       : site.url;
     const rec = { mode: mode.name, url, ok: false };
     const t0 = Date.now();
-    let tab;
+    let tab, frameP = null;
     try {
       tab = tabManager.createTab(url, true);
+      // Subscribe before the page's first paint — static pages never repaint,
+      // so this is the only reliable way to catch their real composited frame.
+      frameP = subscribeFrames(tab.view.webContents).catch(e => { throw e; });
       await withTimeout(new Promise((resolve, reject) => {
         const onEv = (ev) => { if (ev.type === 'loading' && ev.data === false && ev.tabId === tab.id) { cleanup(); resolve(); } };
         const cleanup = () => tabManager.removeListener('tab-event', onEv);
@@ -121,7 +205,7 @@ async function run(ctx) {
       if (site.expectTitle && !tab.title.toLowerCase().includes(site.expectTitle.toLowerCase())) {
         rec.expectFail = true; results.failures.push(`title mismatch: got "${tab.title}", expected ~"${site.expectTitle}"`);
       }
-      if (site.shot) rec.shot = await captureActive(site.shot);
+      if (site.shot) rec.shot = await captureActive(site.shot, frameP);
     } catch (e) {
       rec.ok = false; rec.error = String(e.message || e);
       results.failures.push(`${mode.name} ${site.url}: ${rec.error}`);
@@ -172,7 +256,8 @@ async function run(ctx) {
     try {
       settingsStore.set({ theme: shot.theme, glass: shot.glass });
       ctx.applyTheme();
-      const file = await captureScreen(shot.file);
+      await sleep(600); // token push + re-render of the internal page
+      const file = await captureWindow(shot.file, null);
       results.uiShots.push({ theme: shot.theme, glass: shot.glass, file });
     } catch (e) { results.failures.push('uiShot ' + shot.file + ': ' + String(e.message || e)); }
   }

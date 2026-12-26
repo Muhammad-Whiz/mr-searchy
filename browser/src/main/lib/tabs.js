@@ -53,9 +53,13 @@ class TabManager extends EventEmitter {
     const tab = { id: NEXT_ID++, view, title: 'New tab', url: url || 'blackbox://newtab', favicon: null, loading: false };
     this.tabs.set(tab.id, tab);
     this.wire(tab);
-    this.contentView.addChildView(view, 0); // below the chrome header view
     this.order.push(tab.id);
-    if (activate) this.activate(tab.id, { skipCreate: true });
+    if (this._lastBounds) { try { view.setBounds(this._lastBounds); } catch (e) {} }
+    if (activate) {
+      this.activate(tab.id, { skipCreate: true });
+    } else {
+      this.contentView.addChildView(view, 0); // background tab: bottom of the stack
+    }
     this.emitChange();
     view.webContents.loadURL(tab.url).catch(e => dbgCreate('loadURL-reject', e.message));
     return tab;
@@ -65,6 +69,10 @@ class TabManager extends EventEmitter {
     const wc = tab.view.webContents;
     const dbg = (...a) => { if (process.env.BB_TEST_PLAN) console.log('[tab-dbg]', tab.id, ...a); };
 
+    // Views swapped in after the first activation must keep producing frames
+    // (background throttling suspends rAF for offscreen-heuristic tabs under
+    // software compositing — pages would load but never paint).
+    try { wc.setBackgroundThrottling(false); } catch (e) {}
     wc.on('did-start-loading', () => dbg('start-loading'));
     wc.on('dom-ready', () => dbg('dom-ready'));
     wc.on('did-finish-load', () => dbg('finish-load'));
@@ -119,12 +127,26 @@ class TabManager extends EventEmitter {
     this.activeId = id;
     // Recency order for deterministic close-neighbour behavior.
     this.order = this.order.filter(x => x !== id); this.order.push(id);
+    const tab = this.tabs.get(id);
+    // Attach the active tab on TOP of the stack (if not already attached),
+    // then drop the previously active view, then force the chrome header back
+    // on top. Attach order matters: some compositors never produce frames for
+    // views that are attached below an already-composited sibling.
+    try {
+      if (!this.contentView.children.includes(tab.view)) {
+        this.contentView.addChildView(tab.view);
+      }
+    } catch (e) {}
     if (prev && prev !== id && this.tabs.has(prev)) {
       try { this.contentView.removeChildView(this.tabs.get(prev).view); } catch (e) {}
     }
-    const tab = this.tabs.get(id);
-    this.contentView.addChildView(tab.view, 0);
+    try {
+      this.contentView.removeChildView(this.chromeView);
+      this.contentView.addChildView(this.chromeView); // chrome stays topmost
+    } catch (e) {}
     if (!opts.skipCreate) { try { tab.view.webContents.focus(); } catch (e) {} }
+    // Force the compositor to produce a frame for the swapped-in view.
+    try { tab.view.webContents.invalidate(); } catch (e) {}
     this.emitTab('activated', tab, null);
     this.emitChange();
   }
@@ -174,8 +196,9 @@ class TabManager extends EventEmitter {
   }
 
   bounds(w, h) {
+    this._lastBounds = { x: 0, y: 0, width: w, height: h };
     for (const t of this.tabs.values()) {
-      try { t.view.setBounds({ x: 0, y: 0, width: w, height: h }); } catch (e) {}
+      try { t.view.setBounds(this._lastBounds); } catch (e) {}
     }
   }
 
