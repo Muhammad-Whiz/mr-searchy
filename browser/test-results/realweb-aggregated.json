@@ -18,17 +18,17 @@
           "okRuns": 1,
           "totalMs": {
             "n": 1,
-            "min": 215,
-            "median": 215,
-            "p95": 215,
-            "max": 215
+            "min": 216,
+            "median": 216,
+            "p95": 216,
+            "max": 216
           },
           "loadEventMs": {
             "n": 1,
-            "min": 204,
-            "median": 204,
-            "p95": 204,
-            "max": 204
+            "min": 202,
+            "median": 202,
+            "p95": 202,
+            "max": 202
           },
           "requests": {
             "n": 1,
@@ -47,17 +47,17 @@
           "okRuns": 1,
           "totalMs": {
             "n": 1,
-            "min": 596,
-            "median": 596,
-            "p95": 596,
-            "max": 596
+            "min": 505,
+            "median": 505,
+            "p95": 505,
+            "max": 505
           },
           "loadEventMs": {
             "n": 1,
-            "min": 589,
-            "median": 589,
-            "p95": 589,
-            "max": 589
+            "min": 502,
+            "median": 502,
+            "p95": 502,
+            "max": 502
           },
           "requests": {
             "n": 1,
@@ -76,17 +76,17 @@
           "okRuns": 1,
           "totalMs": {
             "n": 1,
-            "min": 550,
-            "median": 550,
-            "p95": 550,
-            "max": 550
+            "min": 569,
+            "median": 569,
+            "p95": 569,
+            "max": 569
           },
           "loadEventMs": {
             "n": 1,
-            "min": 544,
-            "median": 544,
-            "p95": 544,
-            "max": 544
+            "min": 565,
+            "median": 565,
+            "p95": 565,
+            "max": 565
           },
           "requests": {
             "n": 1,
@@ -105,46 +105,46 @@
           "okRuns": 1,
           "totalMs": {
             "n": 1,
-            "min": 1021,
-            "median": 1021,
-            "p95": 1021,
-            "max": 1021
+            "min": 1674,
+            "median": 1674,
+            "p95": 1674,
+            "max": 1674
           },
           "loadEventMs": {
             "n": 1,
-            "min": 1017,
-            "median": 1017,
-            "p95": 1017,
-            "max": 1017
+            "min": 1670,
+            "median": 1670,
+            "p95": 1670,
+            "max": 1670
           },
           "requests": {
             "n": 1,
-            "min": 110,
-            "median": 110,
-            "p95": 110,
-            "max": 110
+            "min": 109,
+            "median": 109,
+            "p95": 109,
+            "max": 109
           },
           "shots": [
             "site-github-repo.png"
           ]
         },
         {
-          "url": "https://duckduckgo.com/?q=mr+blackbox+browser",
+          "url": "https://duckduckgo.com/?q=blackbox+browser",
           "runs": 1,
           "okRuns": 1,
           "totalMs": {
             "n": 1,
-            "min": 1090,
-            "median": 1090,
-            "p95": 1090,
-            "max": 1090
+            "min": 1397,
+            "median": 1397,
+            "p95": 1397,
+            "max": 1397
           },
           "loadEventMs": {
             "n": 1,
-            "min": 1075,
-            "median": 1075,
-            "p95": 1075,
-            "max": 1075
+            "min": 1379,
+            "median": 1379,
+            "p95": 1379,
+            "max": 1379
           },
           "requests": {
             "n": 1,
@@ -163,17 +163,17 @@
           "okRuns": 1,
           "totalMs": {
             "n": 1,
-            "min": 198,
-            "median": 198,
-            "p95": 198,
-            "max": 198
+            "min": 165,
+            "median": 165,
+            "p95": 165,
+            "max": 165
           },
           "loadEventMs": {
             "n": 1,
-            "min": 93,
-            "median": 93,
-            "p95": 93,
-            "max": 93
+            "min": 84,
+            "median": 84,
+            "p95": 84,
+            "max": 84
           },
           "requests": {
             "n": 1,

@@ -1,7 +1,7 @@
 {
   "name": "themes",
   "planFile": "themes.json",
-  "repeats": 3,
+  "repeats": 1,
   "modes": [
     {
       "mode": "default",

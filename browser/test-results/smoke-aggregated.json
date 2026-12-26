@@ -1,7 +1,7 @@
 {
   "name": "smoke",
   "planFile": "smoke.json",
-  "repeats": 3,
+  "repeats": 1,
   "modes": [
     {
       "mode": "default",
@@ -14,24 +14,24 @@
       "sites": [
         {
           "url": "https://example.com/",
-          "runs": 3,
-          "okRuns": 3,
+          "runs": 1,
+          "okRuns": 1,
           "totalMs": {
-            "n": 3,
-            "min": 204,
-            "median": 212,
-            "p95": 250,
-            "max": 250
+            "n": 1,
+            "min": 268,
+            "median": 268,
+            "p95": 268,
+            "max": 268
           },
           "loadEventMs": {
-            "n": 3,
-            "min": 184,
-            "median": 197,
-            "p95": 212,
-            "max": 212
+            "n": 1,
+            "min": 253,
+            "median": 253,
+            "p95": 253,
+            "max": 253
           },
           "requests": {
-            "n": 3,
+            "n": 1,
             "min": 2,
             "median": 2,
             "p95": 2,

@@ -1,6 +1,6 @@
 {
   "name": "realweb-default",
-  "startedAt": "2026-12-26T08:18:00.639Z",
+  "startedAt": "2026-12-26T09:23:04.876Z",
   "environment": {
     "platform": "linux",
     "electron": "37.10.3",
@@ -13,13 +13,13 @@
       "mode": "default",
       "url": "https://example.com/",
       "ok": true,
-      "totalMs": 215,
+      "totalMs": 216,
       "title": "Example Domain",
       "finalUrl": "https://example.com/",
       "timings": {
-        "ttfbMs": 133,
-        "domContentLoadedMs": 203,
-        "loadEventMs": 204,
+        "ttfbMs": 124,
+        "domContentLoadedMs": 200,
+        "loadEventMs": 202,
         "requests": 2,
         "transferBytes": 0
       },
@@ -29,13 +29,13 @@
       "mode": "default",
       "url": "https://www.wikipedia.org/",
       "ok": true,
-      "totalMs": 596,
+      "totalMs": 505,
       "title": "Wikipedia",
       "finalUrl": "https://www.wikipedia.org/",
       "timings": {
-        "ttfbMs": 155,
-        "domContentLoadedMs": 580,
-        "loadEventMs": 589,
+        "ttfbMs": 141,
+        "domContentLoadedMs": 487,
+        "loadEventMs": 502,
         "requests": 5,
         "transferBytes": 300
       },
@@ -45,15 +45,15 @@
       "mode": "default",
       "url": "https://news.ycombinator.com/",
       "ok": true,
-      "totalMs": 550,
+      "totalMs": 569,
       "title": "Hacker News",
       "finalUrl": "https://news.ycombinator.com/",
       "timings": {
-        "ttfbMs": 492,
-        "domContentLoadedMs": 524,
-        "loadEventMs": 544,
+        "ttfbMs": 504,
+        "domContentLoadedMs": 542,
+        "loadEventMs": 565,
         "requests": 6,
-        "transferBytes": 5534
+        "transferBytes": 5613
       },
       "shot": "site-hackernews.png"
     },
@@ -61,31 +61,31 @@
       "mode": "default",
       "url": "https://github.com/Muhammad-Whiz/blackbox",
       "ok": true,
-      "totalMs": 1021,
-      "title": "GitHub - Muhammad-Whiz/blackbox: Blackbox - premium, privacy-first, AI-native browser. Phase 1: research, architecture & design proposal (pre-implementation). · GitHub",
+      "totalMs": 1674,
+      "title": "GitHub - Muhammad-Whiz/blackbox: Blackbox — premium, privacy-first, AI-native Chromium-engine browser with the Graphite Glass UI, 9-theme engine and low-bandwidth net accelerator. · GitHub",
       "finalUrl": "https://github.com/Muhammad-Whiz/blackbox",
       "timings": {
-        "ttfbMs": 156,
-        "domContentLoadedMs": 471,
-        "loadEventMs": 1017,
-        "requests": 110,
-        "transferBytes": 61330
+        "ttfbMs": 750,
+        "domContentLoadedMs": 1165,
+        "loadEventMs": 1670,
+        "requests": 109,
+        "transferBytes": 1012942
       },
       "shot": "site-github-repo.png"
     },
     {
       "mode": "default",
-      "url": "https://duckduckgo.com/?q=mr+blackbox+browser",
+      "url": "https://duckduckgo.com/?q=blackbox+browser",
       "ok": true,
-      "totalMs": 1090,
+      "totalMs": 1397,
       "title": "blackbox browser at DuckDuckGo",
-      "finalUrl": "https://duckduckgo.com/?q=mr+blackbox+browser&ia=web",
+      "finalUrl": "https://duckduckgo.com/?q=blackbox+browser&ia=web",
       "timings": {
-        "ttfbMs": 155,
-        "domContentLoadedMs": 539,
-        "loadEventMs": 1075,
+        "ttfbMs": 403,
+        "domContentLoadedMs": 824,
+        "loadEventMs": 1379,
         "requests": 61,
-        "transferBytes": 12665
+        "transferBytes": 213827
       },
       "shot": "site-ddg-search.png"
     },
@@ -93,13 +93,13 @@
       "mode": "default",
       "url": "https://this-host-does-not-exist-blackbox.invalid/",
       "ok": true,
-      "totalMs": 198,
+      "totalMs": 165,
       "title": "Can't reach this site",
       "finalUrl": "blackbox://error/?code=-105&desc=ERR_NAME_NOT_RESOLVED&u=https%3A%2F%2Fthis-host-does-not-exist-blackbox.invalid%2F",
       "timings": {
-        "ttfbMs": 2,
-        "domContentLoadedMs": 92,
-        "loadEventMs": 93,
+        "ttfbMs": 4,
+        "domContentLoadedMs": 84,
+        "loadEventMs": 84,
         "requests": 1,
         "transferBytes": 300
       },
