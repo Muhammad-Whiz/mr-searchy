@@ -1,0 +1,36 @@
+name: Own-hardware controlled command
+
+# The ONLY channel through which commands reach the owner's machines —
+# FREE_BUILD_RUNBOOK.md §5. Three gates, in order:
+#   1. workflow_dispatch: a run must be explicitly started with the command
+#      typed into its input (by the assistant or the owner).
+#   2. Protected environment 'own-hardware': the run is stuck at "Waiting"
+#      until the owner clicks Review → Approve. No approval, no execution.
+#   3. Targeting: only runners labeled [own-hardware] can receive it.
+# Every execution leaves a permanent, auditable log on GitHub.
+# No SSH keys, no passwords, no inbound ports, no credentials shared.
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "Shell command to execute on the selected runner"
+        required: true
+      purpose:
+        description: "Human-readable reason for this command (logged)"
+        required: false
+        default: "build preparation step"
+
+jobs:
+  cmd:
+    name: Approved command
+    runs-on: [self-hosted, own-hardware]
+    environment: own-hardware
+    timeout-minutes: 120
+    steps:
+      - name: Record purpose
+        run: |
+          echo "purpose: ${{ github.event.inputs.purpose }}"
+
+      - name: Execute approved command
+        run: bash -c "${{ github.event.inputs.command }}"

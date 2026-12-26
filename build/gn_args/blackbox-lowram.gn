@@ -1,0 +1,11 @@
+# Blackbox — LOW-RAM GN args (own-hardware fleet: Core i5 8th gen, 8 GB RAM).
+#
+# NOT yet wired into build/bootstrap.sh — it reads build/gn_args/blackbox.gn.
+# Switching the build to these args is a reviewed change gated behind the
+# audit approval (FREE_BUILD_RUNBOOK.md §9). Differences vs blackbox.gn:
+#   symbol_level 1→0 (cuts peak link memory several GB),
+#   is_component_build=true (many small .so links instead of one 20+ GB link),
+#   thin LTO off, chrome plugins off, warnings-as-errors off (component
+#   builds emit warnings that would abort the build otherwise).
+# Kept on ONE logical line: gn --args consumes it whole.
+is_debug=false target_cpu="x64" use_gio=true use_udev=true use_wayland=true use_x11=true enable_nacl=false proprietary_codecs=true ffmpeg_branding="Chrome" symbol_level=0 blink_symbol_level=0 v8_symbol_level=0 use_remoteexec=false treat_warnings_as_errors=false is_component_build=true use_thin_lto=false clang_use_chrome_plugins=false enable_iterator_debugging=false

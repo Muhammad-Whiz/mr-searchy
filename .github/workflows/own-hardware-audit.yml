@@ -1,0 +1,36 @@
+name: Own-hardware audit
+
+# Preparation-phase workflow (FREE_BUILD_RUNBOOK.md).
+#
+# Runs the fleet hardware diagnostic on any self-hosted runner labeled
+# [audit-node] and uploads the JSON report as an artifact the owner and
+# the assistant review together to pick the main build machine.
+#
+# MANUAL APPROVAL: trigger is workflow_dispatch only, and the job targets
+# the protected environment 'own-hardware'. If required reviewers are set
+# on that environment (Settings → Environments → own-hardware), the run
+# stays "Waiting" until the owner approves it in the browser.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    name: Hardware audit
+    runs-on: [self-hosted, audit-node]
+    environment: own-hardware
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run hardware diagnostic
+        run: bash tools/host/diagnose_host.sh
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardware-audit-${{ runner.name }}
+          path: hardware-audit/
+          if-no-files-found: warn
+          retention-days: 90

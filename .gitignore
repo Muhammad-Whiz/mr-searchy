@@ -32,3 +32,6 @@ Thumbs.db
 browser/node_modules/
 browser/test-results/
 browser/dist/
+
+# Local fleet-audit outputs produced by tools/host/diagnose_host.sh
+/hardware-audit/
