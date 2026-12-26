@@ -1,0 +1,365 @@
+{
+  "name": "perf",
+  "planFile": "perf.json",
+  "repeats": 3,
+  "modes": [
+    {
+      "mode": "default",
+      "netStats": {
+        "mode": "default",
+        "enabled": false,
+        "blocked": 0,
+        "byHost": {}
+      },
+      "sites": [
+        {
+          "url": "https://example.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 205,
+            "median": 237,
+            "p95": 245,
+            "max": 245
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 172,
+            "median": 199,
+            "p95": 230,
+            "max": 230
+          },
+          "requests": {
+            "n": 3,
+            "min": 2,
+            "median": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "shots": []
+        },
+        {
+          "url": "https://news.ycombinator.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 535,
+            "median": 553,
+            "p95": 560,
+            "max": 560
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 532,
+            "median": 548,
+            "p95": 556,
+            "max": 556
+          },
+          "requests": {
+            "n": 3,
+            "min": 6,
+            "median": 6,
+            "p95": 6,
+            "max": 6
+          },
+          "shots": []
+        },
+        {
+          "url": "https://www.wikipedia.org/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 525,
+            "median": 578,
+            "p95": 580,
+            "max": 580
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 522,
+            "median": 574,
+            "p95": 576,
+            "max": 576
+          },
+          "requests": {
+            "n": 3,
+            "min": 5,
+            "median": 5,
+            "p95": 5,
+            "max": 5
+          },
+          "shots": []
+        },
+        {
+          "url": "https://duckduckgo.com/?q=browser",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 1030,
+            "median": 1052,
+            "p95": 1470,
+            "max": 1470
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 1020,
+            "median": 1041,
+            "p95": 1456,
+            "max": 1456
+          },
+          "requests": {
+            "n": 3,
+            "min": 59,
+            "median": 60,
+            "p95": 60,
+            "max": 60
+          },
+          "shots": []
+        }
+      ]
+    },
+    {
+      "mode": "throttled-400kbps-300ms",
+      "netStats": {
+        "mode": "throttled-400kbps-300ms",
+        "enabled": false,
+        "blocked": 0,
+        "byHost": {}
+      },
+      "sites": [
+        {
+          "url": "https://example.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 190,
+            "median": 222,
+            "p95": 254,
+            "max": 254
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 162,
+            "median": 210,
+            "p95": 243,
+            "max": 243
+          },
+          "requests": {
+            "n": 3,
+            "min": 2,
+            "median": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "shots": []
+        },
+        {
+          "url": "https://news.ycombinator.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 512,
+            "median": 554,
+            "p95": 555,
+            "max": 555
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 509,
+            "median": 548,
+            "p95": 551,
+            "max": 551
+          },
+          "requests": {
+            "n": 3,
+            "min": 6,
+            "median": 6,
+            "p95": 6,
+            "max": 6
+          },
+          "shots": []
+        },
+        {
+          "url": "https://www.wikipedia.org/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 475,
+            "median": 571,
+            "p95": 576,
+            "max": 576
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 469,
+            "median": 567,
+            "p95": 567,
+            "max": 567
+          },
+          "requests": {
+            "n": 3,
+            "min": 5,
+            "median": 5,
+            "p95": 5,
+            "max": 5
+          },
+          "shots": []
+        },
+        {
+          "url": "https://duckduckgo.com/?q=browser",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 1067,
+            "median": 1099,
+            "p95": 1148,
+            "max": 1148
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 1055,
+            "median": 1083,
+            "p95": 1136,
+            "max": 1136
+          },
+          "requests": {
+            "n": 3,
+            "min": 59,
+            "median": 60,
+            "p95": 60,
+            "max": 60
+          },
+          "shots": []
+        }
+      ]
+    },
+    {
+      "mode": "throttled-400kbps-lite",
+      "netStats": {
+        "mode": "throttled-400kbps-lite",
+        "enabled": true,
+        "blocked": 0,
+        "byHost": {}
+      },
+      "sites": [
+        {
+          "url": "https://example.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 214,
+            "median": 216,
+            "p95": 223,
+            "max": 223
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 202,
+            "median": 203,
+            "p95": 204,
+            "max": 204
+          },
+          "requests": {
+            "n": 3,
+            "min": 2,
+            "median": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "shots": []
+        },
+        {
+          "url": "https://news.ycombinator.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 515,
+            "median": 554,
+            "p95": 926,
+            "max": 926
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 512,
+            "median": 549,
+            "p95": 923,
+            "max": 923
+          },
+          "requests": {
+            "n": 3,
+            "min": 6,
+            "median": 6,
+            "p95": 6,
+            "max": 6
+          },
+          "shots": []
+        },
+        {
+          "url": "https://www.wikipedia.org/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 501,
+            "median": 565,
+            "p95": 593,
+            "max": 593
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 498,
+            "median": 561,
+            "p95": 590,
+            "max": 590
+          },
+          "requests": {
+            "n": 3,
+            "min": 5,
+            "median": 5,
+            "p95": 5,
+            "max": 5
+          },
+          "shots": []
+        },
+        {
+          "url": "https://duckduckgo.com/?q=browser",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 1025,
+            "median": 1052,
+            "p95": 1058,
+            "max": 1058
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 1014,
+            "median": 1037,
+            "p95": 1042,
+            "max": 1042
+          },
+          "requests": {
+            "n": 3,
+            "min": 59,
+            "median": 60,
+            "p95": 61,
+            "max": 61
+          },
+          "shots": []
+        }
+      ]
+    }
+  ],
+  "failures": []
+}

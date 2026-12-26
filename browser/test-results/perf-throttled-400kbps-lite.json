@@ -1,6 +1,6 @@
 {
   "name": "perf-throttled-400kbps-lite",
-  "startedAt": "2026-12-25T11:03:44.837Z",
+  "startedAt": "2026-12-26T08:17:04.572Z",
   "environment": {
     "platform": "linux",
     "electron": "37.10.3",
@@ -13,13 +13,13 @@
       "mode": "throttled-400kbps-lite",
       "url": "https://example.com/",
       "ok": true,
-      "totalMs": 180,
+      "totalMs": 216,
       "title": "Example Domain",
       "finalUrl": "https://example.com/",
       "timings": {
-        "ttfbMs": 81,
-        "domContentLoadedMs": 158,
-        "loadEventMs": 166,
+        "ttfbMs": 128,
+        "domContentLoadedMs": 202,
+        "loadEventMs": 203,
         "requests": 2,
         "transferBytes": 0
       }
@@ -28,29 +28,29 @@
       "mode": "throttled-400kbps-lite",
       "url": "https://news.ycombinator.com/",
       "ok": true,
-      "totalMs": 642,
+      "totalMs": 515,
       "title": "Hacker News",
       "finalUrl": "https://news.ycombinator.com/",
       "timings": {
-        "ttfbMs": 581,
-        "domContentLoadedMs": 616,
-        "loadEventMs": 637,
+        "ttfbMs": 458,
+        "domContentLoadedMs": 489,
+        "loadEventMs": 512,
         "requests": 6,
-        "transferBytes": 5934
+        "transferBytes": 5534
       }
     },
     {
       "mode": "throttled-400kbps-lite",
       "url": "https://www.wikipedia.org/",
       "ok": true,
-      "totalMs": 644,
+      "totalMs": 501,
       "title": "Wikipedia",
       "finalUrl": "https://www.wikipedia.org/",
       "timings": {
-        "ttfbMs": 173,
-        "domContentLoadedMs": 566,
-        "loadEventMs": 640,
-        "requests": 11,
+        "ttfbMs": 158,
+        "domContentLoadedMs": 480,
+        "loadEventMs": 498,
+        "requests": 5,
         "transferBytes": 300
       }
     },
@@ -58,18 +58,26 @@
       "mode": "throttled-400kbps-lite",
       "url": "https://duckduckgo.com/?q=browser",
       "ok": true,
-      "totalMs": 1644,
+      "totalMs": 1058,
       "title": "browser at DuckDuckGo",
-      "finalUrl": "https://duckduckgo.com/?q=browser",
+      "finalUrl": "https://duckduckgo.com/?q=browser&ia=web",
       "timings": {
-        "ttfbMs": 444,
-        "domContentLoadedMs": 796,
-        "loadEventMs": 1622,
-        "requests": 64,
-        "transferBytes": 233169
+        "ttfbMs": 195,
+        "domContentLoadedMs": 541,
+        "loadEventMs": 1042,
+        "requests": 60,
+        "transferBytes": 13097
       }
     }
   ],
   "uiShots": [],
-  "failures": []
+  "failures": [],
+  "netStats": [
+    {
+      "mode": "throttled-400kbps-lite",
+      "enabled": true,
+      "blocked": 0,
+      "byHost": {}
+    }
+  ]
 }

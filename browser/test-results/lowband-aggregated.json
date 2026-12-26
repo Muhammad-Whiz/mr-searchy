@@ -1,0 +1,207 @@
+{
+  "name": "lowband",
+  "planFile": "lowband.json",
+  "repeats": 3,
+  "modes": [
+    {
+      "mode": "400kbps-default",
+      "netStats": {
+        "mode": "400kbps-default",
+        "enabled": false,
+        "blocked": 0,
+        "byHost": {}
+      },
+      "sites": [
+        {
+          "url": "blackbox://fixture/trackers/index.html",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 428,
+            "median": 435,
+            "p95": 865,
+            "max": 865
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 413,
+            "median": 426,
+            "p95": 863,
+            "max": 863
+          },
+          "requests": {
+            "n": 3,
+            "min": 17,
+            "median": 17,
+            "p95": 19,
+            "max": 19
+          },
+          "shots": []
+        },
+        {
+          "url": "https://example.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 86,
+            "median": 90,
+            "p95": 99,
+            "max": 99
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 75,
+            "median": 76,
+            "p95": 92,
+            "max": 92
+          },
+          "requests": {
+            "n": 3,
+            "min": 2,
+            "median": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "shots": []
+        },
+        {
+          "url": "https://news.ycombinator.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 542,
+            "median": 542,
+            "p95": 573,
+            "max": 573
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 536,
+            "median": 538,
+            "p95": 569,
+            "max": 569
+          },
+          "requests": {
+            "n": 3,
+            "min": 6,
+            "median": 6,
+            "p95": 6,
+            "max": 6
+          },
+          "shots": []
+        }
+      ]
+    },
+    {
+      "mode": "400kbps-lite",
+      "netStats": {
+        "mode": "400kbps-lite",
+        "enabled": true,
+        "blocked": 14,
+        "byHost": {
+          "www.google-analytics.com": 1,
+          "ssl.google-analytics.com": 1,
+          "pagead2.googlesyndication.com": 1,
+          "securepubads.g.doubleclick.net": 1,
+          "www.googletagservices.com": 1,
+          "c.amazon-adsystem.com": 1,
+          "js.casalemedia.com": 1,
+          "sb.scorecardresearch.com": 1,
+          "static.hotjar.com": 1,
+          "cdn.taboola.com": 1,
+          "connect.facebook.net": 1,
+          "static.ads-twitter.com": 1,
+          "bat.bing.com": 1,
+          "cdn.amplitude.com": 1
+        }
+      },
+      "sites": [
+        {
+          "url": "blackbox://fixture/trackers/index.html",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 188,
+            "median": 197,
+            "p95": 205,
+            "max": 205
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 173,
+            "median": 175,
+            "p95": 192,
+            "max": 192
+          },
+          "requests": {
+            "n": 3,
+            "min": 15,
+            "median": 15,
+            "p95": 15,
+            "max": 15
+          },
+          "shots": []
+        },
+        {
+          "url": "https://example.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 77,
+            "median": 77,
+            "p95": 79,
+            "max": 79
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 66,
+            "median": 66,
+            "p95": 69,
+            "max": 69
+          },
+          "requests": {
+            "n": 3,
+            "min": 2,
+            "median": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "shots": []
+        },
+        {
+          "url": "https://news.ycombinator.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 534,
+            "median": 557,
+            "p95": 567,
+            "max": 567
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 531,
+            "median": 551,
+            "p95": 563,
+            "max": 563
+          },
+          "requests": {
+            "n": 3,
+            "min": 6,
+            "median": 6,
+            "p95": 6,
+            "max": 6
+          },
+          "shots": []
+        }
+      ]
+    }
+  ],
+  "failures": []
+}

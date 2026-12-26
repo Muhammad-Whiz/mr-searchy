@@ -1,0 +1,68 @@
+{
+  "name": "lowband-400kbps-default",
+  "startedAt": "2026-12-26T08:16:17.151Z",
+  "environment": {
+    "platform": "linux",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "node": "22.21.1"
+  },
+  "glassCap": "none",
+  "sites": [
+    {
+      "mode": "400kbps-default",
+      "url": "blackbox://fixture/trackers/index.html",
+      "ok": true,
+      "totalMs": 428,
+      "title": "Tracker Fixture",
+      "finalUrl": "blackbox://fixture/trackers/index.html",
+      "timings": {
+        "ttfbMs": 5,
+        "domContentLoadedMs": 412,
+        "loadEventMs": 413,
+        "requests": 17,
+        "transferBytes": 300
+      }
+    },
+    {
+      "mode": "400kbps-default",
+      "url": "https://example.com/",
+      "ok": true,
+      "totalMs": 86,
+      "title": "Example Domain",
+      "finalUrl": "https://example.com/",
+      "timings": {
+        "ttfbMs": 13,
+        "domContentLoadedMs": 70,
+        "loadEventMs": 75,
+        "requests": 2,
+        "transferBytes": 0
+      }
+    },
+    {
+      "mode": "400kbps-default",
+      "url": "https://news.ycombinator.com/",
+      "ok": true,
+      "totalMs": 573,
+      "title": "Hacker News",
+      "finalUrl": "https://news.ycombinator.com/",
+      "timings": {
+        "ttfbMs": 498,
+        "domContentLoadedMs": 538,
+        "loadEventMs": 569,
+        "requests": 6,
+        "transferBytes": 5543
+      }
+    }
+  ],
+  "uiShots": [],
+  "failures": [],
+  "netStats": [
+    {
+      "mode": "400kbps-default",
+      "enabled": false,
+      "blocked": 0,
+      "byHost": {}
+    }
+  ]
+}

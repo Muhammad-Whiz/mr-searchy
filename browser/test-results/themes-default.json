@@ -1,0 +1,48 @@
+{
+  "name": "themes-default",
+  "startedAt": "2026-12-26T08:12:00.586Z",
+  "environment": {
+    "platform": "linux",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "node": "22.21.1"
+  },
+  "glassCap": "none",
+  "sites": [],
+  "uiShots": [
+    {
+      "theme": "graphite-glass",
+      "glass": "subtle",
+      "file": "theme-graphite-subtle.png"
+    },
+    {
+      "theme": "daylight",
+      "glass": "opaque",
+      "file": "theme-daylight-opaque.png"
+    },
+    {
+      "theme": "sakura-bloom",
+      "glass": "clear",
+      "file": "theme-sakura-clear.png"
+    },
+    {
+      "theme": "amber-dusk",
+      "glass": "subtle",
+      "file": "theme-amber-subtle.png"
+    },
+    {
+      "theme": "ocean-deep",
+      "glass": "clear",
+      "file": "theme-ocean-clear.png"
+    }
+  ],
+  "failures": [],
+  "netStats": [
+    {
+      "mode": "default",
+      "enabled": false,
+      "blocked": 0,
+      "byHost": {}
+    }
+  ]
+}

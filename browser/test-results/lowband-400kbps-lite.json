@@ -1,0 +1,83 @@
+{
+  "name": "lowband-400kbps-lite",
+  "startedAt": "2026-12-26T08:16:23.790Z",
+  "environment": {
+    "platform": "linux",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "node": "22.21.1"
+  },
+  "glassCap": "none",
+  "sites": [
+    {
+      "mode": "400kbps-lite",
+      "url": "blackbox://fixture/trackers/index.html",
+      "ok": true,
+      "totalMs": 197,
+      "title": "Tracker Fixture",
+      "finalUrl": "blackbox://fixture/trackers/index.html",
+      "timings": {
+        "ttfbMs": 5,
+        "domContentLoadedMs": 173,
+        "loadEventMs": 175,
+        "requests": 15,
+        "transferBytes": 300
+      }
+    },
+    {
+      "mode": "400kbps-lite",
+      "url": "https://example.com/",
+      "ok": true,
+      "totalMs": 79,
+      "title": "Example Domain",
+      "finalUrl": "https://example.com/",
+      "timings": {
+        "ttfbMs": 11,
+        "domContentLoadedMs": 64,
+        "loadEventMs": 69,
+        "requests": 2,
+        "transferBytes": 0
+      }
+    },
+    {
+      "mode": "400kbps-lite",
+      "url": "https://news.ycombinator.com/",
+      "ok": true,
+      "totalMs": 534,
+      "title": "Hacker News",
+      "finalUrl": "https://news.ycombinator.com/",
+      "timings": {
+        "ttfbMs": 473,
+        "domContentLoadedMs": 505,
+        "loadEventMs": 531,
+        "requests": 6,
+        "transferBytes": 5543
+      }
+    }
+  ],
+  "uiShots": [],
+  "failures": [],
+  "netStats": [
+    {
+      "mode": "400kbps-lite",
+      "enabled": true,
+      "blocked": 14,
+      "byHost": {
+        "www.google-analytics.com": 1,
+        "ssl.google-analytics.com": 1,
+        "pagead2.googlesyndication.com": 1,
+        "securepubads.g.doubleclick.net": 1,
+        "www.googletagservices.com": 1,
+        "c.amazon-adsystem.com": 1,
+        "js.casalemedia.com": 1,
+        "sb.scorecardresearch.com": 1,
+        "static.hotjar.com": 1,
+        "cdn.taboola.com": 1,
+        "connect.facebook.net": 1,
+        "static.ads-twitter.com": 1,
+        "bat.bing.com": 1,
+        "cdn.amplitude.com": 1
+      }
+    }
+  ]
+}

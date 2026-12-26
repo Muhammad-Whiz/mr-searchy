@@ -1,0 +1,48 @@
+{
+  "name": "smoke",
+  "planFile": "smoke.json",
+  "repeats": 3,
+  "modes": [
+    {
+      "mode": "default",
+      "netStats": {
+        "mode": "default",
+        "enabled": false,
+        "blocked": 0,
+        "byHost": {}
+      },
+      "sites": [
+        {
+          "url": "https://example.com/",
+          "runs": 3,
+          "okRuns": 3,
+          "totalMs": {
+            "n": 3,
+            "min": 204,
+            "median": 212,
+            "p95": 250,
+            "max": 250
+          },
+          "loadEventMs": {
+            "n": 3,
+            "min": 184,
+            "median": 197,
+            "p95": 212,
+            "max": 212
+          },
+          "requests": {
+            "n": 3,
+            "min": 2,
+            "median": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "shots": [
+            "smoke-example.png"
+          ]
+        }
+      ]
+    }
+  ],
+  "failures": []
+}

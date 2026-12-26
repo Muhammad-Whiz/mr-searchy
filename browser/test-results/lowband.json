@@ -1,0 +1,124 @@
+{
+  "name": "lowband",
+  "startedAt": "2026-12-26T07:46:51.985Z",
+  "environment": {
+    "platform": "linux",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "node": "22.21.1"
+  },
+  "glassCap": "full",
+  "sites": [
+    {
+      "mode": "400kbps-default",
+      "url": "/home/z/my-project/work/blackbox/browser/tests/fixtures/trackers/index.html",
+      "ok": true,
+      "totalMs": 277,
+      "title": "Can't reach this site",
+      "finalUrl": "blackbox://error/?code=-300&desc=ERR_INVALID_URL&u=",
+      "timings": {
+        "ttfbMs": 10,
+        "domContentLoadedMs": 266,
+        "loadEventMs": 268,
+        "requests": 1,
+        "transferBytes": 300
+      },
+      "expectFail": true
+    },
+    {
+      "mode": "400kbps-default",
+      "url": "https://example.com/",
+      "ok": true,
+      "totalMs": 93,
+      "title": "Example Domain",
+      "finalUrl": "https://example.com/",
+      "timings": {
+        "ttfbMs": 11,
+        "domContentLoadedMs": 81,
+        "loadEventMs": 82,
+        "requests": 2,
+        "transferBytes": 300
+      }
+    },
+    {
+      "mode": "400kbps-default",
+      "url": "https://news.ycombinator.com/",
+      "ok": true,
+      "totalMs": 546,
+      "title": "Hacker News",
+      "finalUrl": "https://news.ycombinator.com/",
+      "timings": {
+        "ttfbMs": 497,
+        "domContentLoadedMs": 525,
+        "loadEventMs": 535,
+        "requests": 6,
+        "transferBytes": 5545
+      }
+    },
+    {
+      "mode": "400kbps-lite",
+      "url": "/home/z/my-project/work/blackbox/browser/tests/fixtures/trackers/index.html",
+      "ok": true,
+      "totalMs": 74,
+      "title": "Can't reach this site",
+      "finalUrl": "blackbox://error/?code=-300&desc=ERR_INVALID_URL&u=",
+      "timings": {
+        "ttfbMs": 7,
+        "domContentLoadedMs": 68,
+        "loadEventMs": 68,
+        "requests": 1,
+        "transferBytes": 300
+      },
+      "expectFail": true
+    },
+    {
+      "mode": "400kbps-lite",
+      "url": "https://example.com/",
+      "ok": true,
+      "totalMs": 88,
+      "title": "Example Domain",
+      "finalUrl": "https://example.com/",
+      "timings": {
+        "ttfbMs": 13,
+        "domContentLoadedMs": 74,
+        "loadEventMs": 78,
+        "requests": 2,
+        "transferBytes": 300
+      }
+    },
+    {
+      "mode": "400kbps-lite",
+      "url": "https://news.ycombinator.com/",
+      "ok": true,
+      "totalMs": 222,
+      "title": "Hacker News",
+      "finalUrl": "https://news.ycombinator.com/",
+      "timings": {
+        "ttfbMs": 170,
+        "domContentLoadedMs": 204,
+        "loadEventMs": 213,
+        "requests": 6,
+        "transferBytes": 5545
+      }
+    }
+  ],
+  "uiShots": [],
+  "failures": [
+    "title mismatch: got \"Can't reach this site\", expected ~\"Tracker Fixture\"",
+    "title mismatch: got \"Can't reach this site\", expected ~\"Tracker Fixture\""
+  ],
+  "netStats": [
+    {
+      "mode": "400kbps-default",
+      "enabled": false,
+      "blocked": 0,
+      "byHost": {}
+    },
+    {
+      "mode": "400kbps-lite",
+      "enabled": true,
+      "blocked": 0,
+      "byHost": {}
+    }
+  ]
+}

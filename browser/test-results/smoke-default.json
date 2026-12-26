@@ -1,0 +1,39 @@
+{
+  "name": "smoke-default",
+  "startedAt": "2026-12-26T08:10:46.385Z",
+  "environment": {
+    "platform": "linux",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "node": "22.21.1"
+  },
+  "glassCap": "none",
+  "sites": [
+    {
+      "mode": "default",
+      "url": "https://example.com/",
+      "ok": true,
+      "totalMs": 250,
+      "title": "Example Domain",
+      "finalUrl": "https://example.com/",
+      "timings": {
+        "ttfbMs": 159,
+        "domContentLoadedMs": 210,
+        "loadEventMs": 212,
+        "requests": 2,
+        "transferBytes": 0
+      },
+      "shot": "smoke-example.png"
+    }
+  ],
+  "uiShots": [],
+  "failures": [],
+  "netStats": [
+    {
+      "mode": "default",
+      "enabled": false,
+      "blocked": 0,
+      "byHost": {}
+    }
+  ]
+}

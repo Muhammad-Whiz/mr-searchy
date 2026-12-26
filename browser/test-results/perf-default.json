@@ -1,6 +1,6 @@
 {
   "name": "perf-default",
-  "startedAt": "2026-12-25T11:02:08.979Z",
+  "startedAt": "2026-12-26T08:16:40.144Z",
   "environment": {
     "platform": "linux",
     "electron": "37.10.3",
@@ -13,13 +13,13 @@
       "mode": "default",
       "url": "https://example.com/",
       "ok": true,
-      "totalMs": 146,
+      "totalMs": 205,
       "title": "Example Domain",
       "finalUrl": "https://example.com/",
       "timings": {
-        "ttfbMs": 49,
-        "domContentLoadedMs": 127,
-        "loadEventMs": 132,
+        "ttfbMs": 130,
+        "domContentLoadedMs": 169,
+        "loadEventMs": 172,
         "requests": 2,
         "transferBytes": 0
       }
@@ -28,41 +28,56 @@
       "mode": "default",
       "url": "https://news.ycombinator.com/",
       "ok": true,
-      "totalMs": 546,
+      "totalMs": 535,
       "title": "Hacker News",
       "finalUrl": "https://news.ycombinator.com/",
       "timings": {
-        "ttfbMs": 486,
-        "domContentLoadedMs": 519,
-        "loadEventMs": 543,
+        "ttfbMs": 476,
+        "domContentLoadedMs": 509,
+        "loadEventMs": 532,
         "requests": 6,
-        "transferBytes": 5941
+        "transferBytes": 5543
       }
     },
     {
       "mode": "default",
       "url": "https://www.wikipedia.org/",
       "ok": true,
-      "totalMs": 666,
+      "totalMs": 580,
       "title": "Wikipedia",
       "finalUrl": "https://www.wikipedia.org/",
       "timings": {
-        "ttfbMs": 180,
-        "domContentLoadedMs": 604,
-        "loadEventMs": 661,
-        "requests": 11,
+        "ttfbMs": 149,
+        "domContentLoadedMs": 566,
+        "loadEventMs": 576,
+        "requests": 5,
         "transferBytes": 300
       }
     },
     {
       "mode": "default",
       "url": "https://duckduckgo.com/?q=browser",
-      "ok": false,
-      "error": "load timeout"
+      "ok": true,
+      "totalMs": 1030,
+      "title": "browser at DuckDuckGo",
+      "finalUrl": "https://duckduckgo.com/?q=browser&ia=web",
+      "timings": {
+        "ttfbMs": 203,
+        "domContentLoadedMs": 551,
+        "loadEventMs": 1020,
+        "requests": 60,
+        "transferBytes": 13044
+      }
     }
   ],
   "uiShots": [],
-  "failures": [
-    "default https://duckduckgo.com/?q=browser: load timeout"
+  "failures": [],
+  "netStats": [
+    {
+      "mode": "default",
+      "enabled": false,
+      "blocked": 0,
+      "byHost": {}
+    }
   ]
 }

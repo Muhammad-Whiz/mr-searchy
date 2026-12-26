@@ -1,0 +1,55 @@
+{
+  "name": "dbg2",
+  "startedAt": "2026-12-26T08:10:05.982Z",
+  "environment": {
+    "platform": "linux",
+    "electron": "37.10.3",
+    "chrome": "138.0.7204.251",
+    "node": "22.21.1"
+  },
+  "glassCap": "full",
+  "sites": [
+    {
+      "mode": "default",
+      "url": "https://www.wikipedia.org/",
+      "ok": true,
+      "totalMs": 659,
+      "title": "Wikipedia",
+      "finalUrl": "https://www.wikipedia.org/",
+      "timings": {
+        "ttfbMs": 300,
+        "domContentLoadedMs": 652,
+        "loadEventMs": 656,
+        "requests": 11,
+        "transferBytes": 300
+      },
+      "shot": "dbg-wikipedia.png"
+    },
+    {
+      "mode": "default",
+      "url": "https://example.com/",
+      "ok": true,
+      "totalMs": 86,
+      "title": "Example Domain",
+      "finalUrl": "https://example.com/",
+      "timings": {
+        "ttfbMs": 12,
+        "domContentLoadedMs": 74,
+        "loadEventMs": 78,
+        "requests": 2,
+        "transferBytes": 0
+      },
+      "shot": "dbg-example.png"
+    }
+  ],
+  "uiShots": [],
+  "failures": [],
+  "netStats": [
+    {
+      "mode": "default",
+      "enabled": false,
+      "blocked": 0,
+      "byHost": {}
+    }
+  ]
+}

@@ -31,3 +31,4 @@ Thumbs.db
 # Sandbox-track browser
 browser/node_modules/
 browser/test-results/
+browser/dist/
