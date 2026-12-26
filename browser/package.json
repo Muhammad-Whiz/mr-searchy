@@ -1,16 +1,66 @@
 {
   "name": "blackbox-browser",
   "productName": "Blackbox",
-  "version": "0.2.0",
-  "description": "Blackbox — a Chromium-engine browser with the Graphite Glass UI. Sandbox-first build track: the browser shell is 100% our code, rendering runs on the real Chromium engine shipped by the Electron runtime. The native C++ fork (chromium_integration/) is the follow-on track pending build-host approval.",
+  "version": "1.0.0",
+  "description": "Blackbox — a Chromium-engine browser with the Graphite Glass UI. Sandbox-first build track: the browser shell is 100% our code, rendering runs on the real Chromium engine shipped by the Electron runtime. The native C++ fork (chromium_integration/) is the follow-on track pending build-host execution.",
   "main": "src/main/main.js",
   "author": "The Blackbox Authors",
   "license": "SEE LICENSE.md",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/run.js"
+    "test": "node tests/run.js --plans smoke --repeats 1",
+    "test:all": "node tests/run.js --plans smoke,themes,realweb,lowband,perf --repeats 3",
+    "dist": "electron-builder --linux --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
   },
   "devDependencies": {
-    "electron": "^37.0.0"
+    "electron": "^37.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "org.blackbox.browser",
+    "productName": "Blackbox",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build-res"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!tests/**",
+      "!dist/**"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "zip"
+      ],
+      "category": "Network",
+      "icon": "build-res/icons",
+      "desktop": {
+        "Name": "Blackbox",
+        "Comment": "The Internet, Reimagined — premium, private, fast on any connection.",
+        "StartupWMClass": "Blackbox",
+        "Keywords": "browser;internet;web;search"
+      }
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "build-res/icons"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build-res/icons"
+    }
   }
 }
