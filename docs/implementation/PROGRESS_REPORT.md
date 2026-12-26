@@ -1,6 +1,15 @@
 # Progress Report — where the browser actually stands
 
-**Date:** 2026-12-25 · **Question answered here:** how much is built, how
+> **2026-12-26 update (v1.0.0):** the sections below are the historical
+> record from 2026-12-25 (M0/M1 milestone math). The current state is:
+> **97.3% of first-launchable scope, 100% of sandbox-executable scope** —
+> a packaged, verified browser ([arithmetic](BUILD_STATUS.md)), with the
+> cold build owner-approved and gated only on host provisioning.
+> Current figures and evidence: [BUILD_STATUS.md](BUILD_STATUS.md),
+> [ROADMAP_REMAINING.md](ROADMAP_REMAINING.md),
+> [VALUATION_ASSESSMENT.md](VALUATION_ASSESSMENT.md).
+
+**Date (historical record):** 2026-12-25 · **Question answered here:** how much is built, how
 much work remains, how long it takes, and what an honest value assessment
 looks like. Every number below is auditable: the table lists the weight and
 score it uses, and the arithmetic is reproducible with a one-line Python sum.

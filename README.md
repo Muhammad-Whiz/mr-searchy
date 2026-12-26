@@ -6,7 +6,7 @@
 
 **The Internet, Reimagined. — A premium, privacy-first, AI-native browser, engineered directly on Chromium.**
 
-[![Phase](https://img.shields.io/badge/status-Implementation%20%C2%B7%20Milestone%201%20complete-2EC48A?style=flat-square&labelColor=12151D)](docs/implementation/MILESTONE_1_REPORT.md)
+[![Phase](https://img.shields.io/badge/status-v1.0.0%20%C2%B7%20packaged%20%26%20verified-2EC48A?style=flat-square&labelColor=12151D)](docs/implementation/BUILD_STATUS.md)
 [![Engine](https://img.shields.io/badge/engine-Chromium%20162.0.8238.1%20%2B%20Blink%2FV8-8B5CFF?style=flat-square&labelColor=12151D)](PINNED_REVISIONS.md)
 [![CI Linux](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-linux.yml/badge.svg)](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-linux.yml)
 [![CI Windows](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-windows.yml/badge.svg)](https://github.com/Muhammad-Whiz/blackbox/actions/workflows/ci-windows.yml)
@@ -30,27 +30,32 @@
 |---|---|---|
 | **M0 — Engineering foundation** | Chromium pin (`162.0.8238.1` by tag **and** SHA) · reproducible bootstrap · manifest-driven patch system · C++ product layer · Rust services with unit tests · CI on all 3 desktop OSes · licensed SBOM gate | **complete** — [report](docs/implementation/MILESTONE_0_REPORT.md) |
 | **M1 — Real browser shell (source complete, binary pending host)** | Theme system: **9 themes (Light · Dark · 7 moods) × Opaque/Subtle/Clear glass, WCAG-AA machine-gated** · motion system (≤250 ms interactive, reduced-motion, no-GPU degradation) · omnibox navigation policy (URL/search, HTTPS upgrade, 6 engines, bang switching) · tab lifecycle controller (hard protections + memory-pressure sweep) · Net Accelerator (predictive preconnect + low-bandwidth quality profile + search-intent warm plan — the engine handshake starts before typing ends) · **browser-shell views layer** (window-control policy, toolbar layout solver with the visual-hierarchy contract, app-menu model, bookmark store, settings store) · **steps 1–5 orchestrator** (`run_steps_1_5.sh` + standalone pin verifier, self-tested both directions) · [visual spec preview](design/preview/index.html) generated from the engine presets · build-host strategy approved 2026-12-25 (€1.7–2.9 per cold build), provisioning runbook ready · **90 C++ logic cases** (10 modules) + **37 Rust tests** + **11 repo gates** green in CI | **complete at its honest boundary** — [report](docs/implementation/MILESTONE_1_REPORT.md) · first compiled binary + screenshots gated on [host approval](docs/implementation/BUILD_HOST_STRATEGY.md) |
-| M2 — Cross-platform reliability | First compiled product (Phase B steps 1–13) · window bring-up per test matrix · Windows/macOS/Linux builds verified per-OS · native integrations · packaging · crash recovery | **in progress** — engine-track first working build done (below); native fork compile gated on build host |
+| M2 — Cross-platform reliability | First compiled product (Phase B steps 1–13) · window bring-up per test matrix · Windows/macOS/Linux builds verified per-OS · native integrations · packaging · crash recovery | **engine track complete — v1.0.0 packaged** (below); native fork compile **approved by owner 2026-12-26**, gated on build-host provisioning |
 | M3 — Browser essentials | Profiles · history · permissions · tab lifecycle · shortcuts | **largely done on the engine track** — history, bookmarks, downloads, settings, error pages, NTP live and tested |
 | M4 — Premium experience | Workspaces · vertical tabs · split view · Graphite Glass theme engine · motion system | **theme engine live** — 9 themes × 3 glass levels render in the working browser; workspaces/vertical tabs planned |
 | M5 — Advanced capabilities | AI adapters (1,000+ providers) · Privacy Shield · PDF Studio · Wormhole · local AI · sync | planned |
 
-### M2 · the first working build (2026-12-25)
+### v1.0.0 · the complete browser build (2026-12-26)
 
-The browser **runs and browses real websites**. Per the owner directive
-("build this browser in this sandbox no matter what"), the shell ships on
-the real Chromium engine (Blink · V8 · network stack) with 100% of the
-browser logic ours — a verbatim port of the M1 C++ module semantics
+The browser **runs, browses real websites, and ships as installable packages**.
+Per the owner directive ("build this browser in this sandbox no matter what"),
+the shell runs on the real Chromium engine (Blink · V8 · network stack) with
+100% of the browser logic ours — a verbatim port of the M1 C++ module semantics
 ([decision record](docs/implementation/ARCHITECTURE_DECISION_SANDBOX_TRACK.md)).
+**Every number below is the median of 3 cold runs per cell** (fresh profile per
+run) produced by `browser/tests/run.js` — nothing is projected.
 
-| Verified in real runs | Result |
+| Verified in real runs (3 cold runs per cell) | Result |
 |---|---|
-| Real sites loaded (titles machine-verified) | example.com 217 ms · Wikipedia 637 ms · Hacker News 541 ms · GitHub repo 3.7 s |
-| Tabs · omnibox (URL/search, HTTPS upgrade, 6 engines, bangs) · menu · shortcuts | live — [smoke + realweb JSON](browser/test-results/realweb.json) |
-| 9 themes × Opaque/Subtle/Clear glass, live re-theming, reduced-motion | live — [theme screenshot](docs/screenshots/theme-graphite-subtle.png) |
+| Real sites loaded, titles machine-verified | example.com **237 ms** · Hacker News **553 ms** · Wikipedia **578 ms** · DuckDuckGo search **1052 ms** · GitHub repo **1431 ms** |
+| Throttled 400 kbps + 300 ms latency | example.com **222 ms** · Wikipedia **571 ms** — full [perf table](browser/test-results/perf-aggregated.json) |
+| **Lite Mode, tracker-heavy fixture @ 400 kbps** | **435 ms → 197 ms (−55%)**, 14/14 tracker requests cancelled before leaving the stack; control pages show **no regression** (example.com 90→77 ms) — [lowband data](browser/test-results/lowband-aggregated.json) |
+| Tabs · omnibox (URL/search, HTTPS upgrade, 6 engines, bangs) · menu · shortcuts · find · zoom | live — [realweb JSON](browser/test-results/realweb-aggregated.json) |
+| 9 themes × Opaque/Subtle/Clear glass, live re-theming, reduced-motion + focus-visible a11y | live — [theme screenshots](docs/screenshots/theme-graphite-subtle.png) |
 | History · bookmarks · downloads · themed error pages · NTP with real recent-history | live |
-| Lite Mode: static tracker blocklist + lazy media + lite search, blocked-request counter | live — [baseline](docs/implementation/PERFORMANCE_BASELINE_SANDBOX.md) |
-| Weighted completion of first-launchable scope | **≈ 86%** ([arithmetic](docs/implementation/BUILD_STATUS.md)) |
+| Unit gates | **19 passing** (engines · themes · netaccel · stores) — plain `node --test`, no display needed |
+| Packaging | **AppImage 111 MB · .deb 87 MB · zip 105 MB** built in-sandbox from the tested sources ([dist](browser/dist)) |
+| Weighted completion | **97.3% of first-launchable scope · 100% of sandbox-executable scope** ([arithmetic](docs/implementation/BUILD_STATUS.md)) |
 
 <div align="center">
 <img src="docs/screenshots/theme-graphite-subtle.png" width="80%" alt="Blackbox working browser — Graphite Glass new tab"/>
@@ -60,16 +65,27 @@ browser logic ours — a verbatim port of the M1 C++ module semantics
 
 **What runs today, stated plainly:** everything in the table was executed
 in this sandbox and every number comes from harness JSON committed to the
-repo. The **native Chromium fork compile** (162.0.8238.1 with the C++
-layer) still requires a build host meeting [documented minimums](docs/implementation/BUILD_INFRASTRUCTURE.md)
-(16 vCPU / 64 GB RAM / 250 GB NVMe — this sandbox physically cannot:
-2 vCPU / 4 GB); the [host strategy and approval request](docs/implementation/BUILD_HOST_STRATEGY.md)
-remains ready (€1.7–2.9 per cold build). The full verification suite
-(patch-pipeline round-trip of 31 product files, SBOM license gate,
-**theme WCAG gate**, **90 C++ core-logic cases**, **37 Rust unit tests**,
-pin-verifier self-test, visual-spec preview sync) passes locally and on
-CI for Windows, macOS and Linux. Remaining scope, time estimates and the
-honest value assessment live in [ROADMAP_REMAINING.md](docs/implementation/ROADMAP_REMAINING.md).
+repo. The packaged artifacts above are built from exactly the tested sources.
+Performance claims are scoped honestly: these are page-load medians measured
+in this 2-vCPU container with software compositing — not a benchmark-claims
+comparison against Chrome/Edge on equal hardware; the measurable,
+differentiating claim is the **Lite Mode tracker-cancellation result
+(−55% wall-clock on a tracker-heavy page over a slow link, zero cost on
+clean pages)**. The **native Chromium fork compile** (162.0.8238.1 with the
+C++ layer) was **approved by the owner on 2026-12-26** and is documented in
+the [host strategy](docs/implementation/BUILD_HOST_STRATEGY.md)
+(€1.7–2.9 per cold build); provisioning awaits the owner's cloud account —
+this sandbox physically cannot compile Chromium (2 vCPU / 4 GB / 7 GB).
+The full verification suite (patch-pipeline round-trip of 31 product files,
+SBOM license gate, **theme WCAG gate**, **90 C++ core-logic cases**,
+**37 Rust unit tests**, pin-verifier self-test) passes locally and on CI
+for Windows, macOS and Linux. Remaining scope, time estimates and the
+honest value assessment live in [ROADMAP_REMAINING.md](docs/implementation/ROADMAP_REMAINING.md)
+and [VALUATION_ASSESSMENT.md](docs/implementation/VALUATION_ASSESSMENT.md).
+
+**Run the browser yourself:** `cd browser && npm ci && npm start` —
+or install `blackbox-browser_1.0.0_amd64.deb` / run the AppImage.
+**Re-verify:** `cd browser && node tests/run.js --plans smoke,themes,realweb,lowband,perf --repeats 3`.
 
 ## Engineering foundation (Milestone 0)
 

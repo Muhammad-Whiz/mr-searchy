@@ -61,3 +61,23 @@ automated test results, implemented features, incomplete features, known bugs
 and limitations, performance measurements where relevant, security
 implications, updated documentation, and the next milestone. A feature is
 complete only when its behavior works and its tests pass.
+
+## Additional approval — cold build (2026-12-26)
+
+**Authorizer:** project owner (Muhammad-Whiz)
+**Statement (verbatim):** "i also appprve the cold builkd now go"
+**Scope:** Track B — the native Chromium fork compile (pinned
+162.0.8238.1 + C++ integration layer) on a rented build host per
+`BUILD_HOST_STRATEGY.md` (€1.7–2.9 per cold build).
+**Status:** approved. Execution gated only on provisioning, which requires
+the owner's cloud account/payment credentials — no engineer holds spending
+authority, and no money has been spent as of 2026-12-26.
+
+## v1.0.0 completion record (2026-12-26)
+
+Sandbox-executable scope of first-launchable browser: **100%** (weighted
+97.3% of the full first-launchable scope — the remainder is Windows/macOS
+artifact runs + signing and the fork execution above). Evidence:
+`browser/test-results/*-aggregated.json` (3 cold runs per cell),
+`docs/screenshots/` (real captures), `browser/dist/` (AppImage/deb/zip),
+`docs/implementation/BUILD_STATUS.md` (arithmetic).

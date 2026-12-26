@@ -1,6 +1,6 @@
 # Phase A — Build Host Strategy (Milestone 1)
 
-**Status: research complete — awaiting owner approval. No money has been spent, no subscription created, no instance provisioned.** This document is the approval request itself: pick a row, approve the budget, and Phase B can start the same hour.
+**Status: APPROVED by the owner on 2026-12-26 ("i also appprve the cold builkd"). No money has been spent, no subscription created, no instance provisioned — provisioning itself requires the owner's cloud account/payment credentials, which no engineer holds. The moment the account is attached, the [owner runbook](OWNER_BUILD_RUNBOOK.md) executes steps 1–5 the same hour.**
 
 Prices below were researched on **2026-12-25** from provider pricing pages and are rounded to the precision the sources give. Cloud prices drift — the decision numbers are the *ratios*, and the per-run totals are re-verified at provisioning time before any purchase.
 
